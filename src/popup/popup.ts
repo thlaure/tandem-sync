@@ -1,13 +1,14 @@
 import { api, detectBrowser } from '../lib/browser';
 import { browserLabel, shortHost, timeAgo } from '../lib/format';
 import { countTabs, type Snapshot, type TabSnap } from '../lib/snapshot';
-import { getLocal, MSG_SNAPSHOT_NOW } from '../lib/store';
+import { getLocal, MSG_SYNC_NOW, type LocalState } from '../lib/store';
+import type { RemoteDevice } from '../lib/sync';
 
 const content = document.getElementById('content') as HTMLElement;
 const filterInput = document.getElementById('filter') as HTMLInputElement;
 const refreshButton = document.getElementById('refresh') as HTMLButtonElement;
 
-let current: Snapshot | undefined;
+let state: Partial<Pick<LocalState, 'snapshot' | 'remoteDevices' | 'sync' | 'syncStatus'>> = {};
 /** Open/closed state of <details> sections, kept across re-renders (filter typing, live updates). */
 const openState = new Map<string, boolean>();
 
@@ -43,12 +44,18 @@ function renderTab(tab: TabSnap): HTMLLIElement {
   return li;
 }
 
-function renderSnapshot(snapshot: Snapshot, query: string): Node[] {
+function renderSnapshot(snapshot: Snapshot, query: string, own: boolean): Node[] {
   const nodes: Node[] = [];
+  const keyPrefix = own ? 'own' : snapshot.deviceId;
 
-  const meta = `${browserLabel(snapshot.browser)} · ${countTabs(snapshot)} tabs · changed ${timeAgo(snapshot.updatedAt)}`;
+  const meta = `${browserLabel(snapshot.browser)} · ${countTabs(snapshot)} tabs · ${own ? 'changed' : 'updated'} ${timeAgo(snapshot.updatedAt)}`;
   nodes.push(
-    el('section', { className: 'device' }, el('h2', { text: `${snapshot.deviceName} (this device)` }), el('p', { className: 'muted', text: meta })),
+    el(
+      'section',
+      { className: own ? 'device' : 'device remote' },
+      el('h2', { text: own ? `${snapshot.deviceName} (this device)` : snapshot.deviceName }),
+      el('p', { className: 'muted', text: meta }),
+    ),
   );
 
   let shown = 0;
@@ -56,18 +63,20 @@ function renderSnapshot(snapshot: Snapshot, query: string): Node[] {
     const tabs = win.tabs.filter((t) => matches(t, query));
     if (tabs.length === 0) return;
     shown += tabs.length;
-    const details = section(`window-${i}`, `Window ${i + 1}${win.focused ? ' · current' : ''} (${tabs.length})`, true);
+    // Remote windows start collapsed unless a filter is active.
+    const details = section(`${keyPrefix}-window-${i}`, `Window ${i + 1}${win.focused ? ' · current' : ''} (${tabs.length})`, own || !!query);
     details.append(el('ul', { className: 'tabs' }, ...tabs.map(renderTab)));
     nodes.push(details);
   });
   if (shown === 0) nodes.push(el('p', { className: 'muted', text: query ? 'No tab matches.' : 'No syncable tabs.' }));
 
-  nodes.push(renderExtensions(snapshot));
+  nodes.push(renderExtensions(snapshot, keyPrefix, own));
   return nodes;
 }
 
-function renderExtensions(snapshot: Snapshot): Node {
+function renderExtensions(snapshot: Snapshot, keyPrefix: string, own: boolean): Node {
   if (!snapshot.extensions) {
+    if (!own) return document.createDocumentFragment();
     const link = el('a', { text: 'Enable in settings' });
     link.href = '#';
     link.addEventListener('click', (event) => {
@@ -76,7 +85,7 @@ function renderExtensions(snapshot: Snapshot): Node {
     });
     return el('p', { className: 'muted extensions-off' }, document.createTextNode('Extensions are not synced. '), link);
   }
-  const details = section('extensions', `Extensions (${snapshot.extensions.length})`, false);
+  const details = section(`${keyPrefix}-extensions`, `Extensions (${snapshot.extensions.length})`, false);
   const items = snapshot.extensions.map((ext) =>
     el(
       'li',
@@ -89,23 +98,59 @@ function renderExtensions(snapshot: Snapshot): Node {
   return details;
 }
 
-function render(): void {
-  if (!current) {
-    content.replaceChildren(el('p', { className: 'muted', text: 'No snapshot yet. Click ⟳ to take one.' }));
-    return;
+function renderSyncBanner(): Node[] {
+  if (!state.sync) {
+    const link = el('a', { text: 'Set up sync' });
+    link.href = '#';
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      void api.runtime.openOptionsPage();
+    });
+    return [el('p', { className: 'sync-banner off' }, document.createTextNode('Sync is off. '), link, document.createTextNode(' to see your other devices.'))];
   }
-  content.replaceChildren(...renderSnapshot(current, filterInput.value.trim().toLowerCase()));
+  const error = state.syncStatus?.lastError;
+  if (error) return [el('p', { className: 'sync-banner err', text: `Sync failed: ${error.message}` })];
+  return [];
+}
+
+function renderRemote(device: RemoteDevice, query: string): Node[] {
+  if (device.ok) return renderSnapshot(device.snapshot, query, false);
+  return [
+    el(
+      'section',
+      { className: 'device remote' },
+      el('h2', { text: `Unknown device (${device.deviceId.slice(0, 8)})` }),
+      el('p', { className: 'device-error', text: device.error }),
+    ),
+  ];
+}
+
+function render(): void {
+  const query = filterInput.value.trim().toLowerCase();
+  const nodes: Node[] = [...renderSyncBanner()];
+
+  const remotes = state.remoteDevices ?? [];
+  if (state.sync) {
+    nodes.push(el('p', { className: 'section-title', text: 'Other devices' }));
+    if (remotes.length === 0) nodes.push(el('p', { className: 'muted', text: 'No other device yet. Install Tandem Sync on another browser and connect it with the same token and passphrase.' }));
+    for (const device of remotes) nodes.push(...renderRemote(device, query));
+    nodes.push(el('p', { className: 'section-title', text: 'This device' }));
+  }
+
+  if (state.snapshot) nodes.push(...renderSnapshot(state.snapshot, query, true));
+  else nodes.push(el('p', { className: 'muted', text: 'No snapshot yet. Click ⟳ to take one.' }));
+  content.replaceChildren(...nodes);
 }
 
 async function load(): Promise<void> {
-  ({ snapshot: current } = await getLocal('snapshot'));
+  state = await getLocal('snapshot', 'remoteDevices', 'sync', 'syncStatus');
   render();
 }
 
 async function refresh(): Promise<void> {
   refreshButton.disabled = true;
   try {
-    const response = (await api.runtime.sendMessage({ type: MSG_SNAPSHOT_NOW })) as { ok: boolean; error?: string } | undefined;
+    const response = (await api.runtime.sendMessage({ type: MSG_SYNC_NOW })) as { ok: boolean; error?: string } | undefined;
     if (response && !response.ok) console.error('[tandem] refresh failed', response.error);
   } finally {
     refreshButton.disabled = false;
@@ -120,10 +165,14 @@ document.getElementById('open-options')?.addEventListener('click', () => {
   window.close();
 });
 api.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && 'snapshot' in changes) void load();
+  // Re-render only. Never trigger a sync from here: a sync writes storage, which would loop.
+  if (area === 'local' && ['snapshot', 'remoteDevices', 'sync', 'syncStatus'].some((k) => k in changes)) void load();
 });
 
 const version = document.getElementById('version');
 if (version) version.textContent = `v${api.runtime.getManifest().version} · ${detectBrowser()}`;
 
-void load();
+// Show cached data immediately, then refresh in the background (cheap: unchanged remote = HTTP 304).
+void load().then(() => {
+  if (state.sync) void api.runtime.sendMessage({ type: MSG_SYNC_NOW }).catch(() => undefined);
+});

@@ -1,7 +1,8 @@
 import { api, detectBrowser } from '../lib/browser';
 import { parsePatterns } from '../lib/exclusions';
 import { defaultDeviceName } from '../lib/format';
-import { getSettings, MSG_SNAPSHOT_NOW, setLocal } from '../lib/store';
+import { getSettings, MSG_SYNC_NOW, setLocal } from '../lib/store';
+import './sync-setup';
 
 const MANAGEMENT: chrome.permissions.Permissions = { permissions: ['management'] };
 
@@ -45,7 +46,7 @@ form.addEventListener('submit', (event) => {
   event.preventDefault();
   void (async () => {
     await setLocal({ settings: { deviceName: deviceName.value.trim(), exclusions: parsePatterns(exclusions.value) } });
-    await api.runtime.sendMessage({ type: MSG_SNAPSHOT_NOW }).catch(() => undefined);
+    await api.runtime.sendMessage({ type: MSG_SYNC_NOW }).catch(() => undefined);
     showStatus('Saved.');
   })();
 });

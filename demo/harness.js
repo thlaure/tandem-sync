@@ -36,6 +36,32 @@ const store = {
     ],
   },
 };
+// ?sync=off shows the setup form; ?sync=error shows a failing sync.
+const syncMode = new URLSearchParams(location.search).get('sync');
+if (syncMode !== 'off') {
+  store.sync = { backend: 'gist', token: 'demo', gistId: 'demo-gist', key: '', connectedAt: now - 86_400_000 };
+  store.syncStatus = { lastPushAt: now - 60_000, lastPullAt: now - 30_000, retryAttempt: 0 };
+  if (syncMode === 'error') {
+    store.syncStatus.lastError = { message: 'GitHub unreachable: Failed to fetch', at: now - 120_000, retryable: true };
+  }
+  store.remoteDevices = [
+    {
+      deviceId: 'b2', ok: true,
+      snapshot: {
+        schema: 1, deviceId: 'b2', deviceName: 'Home PC', browser: 'firefox', updatedAt: now - 3 * 3_600_000,
+        windows: [
+          { focused: true, tabs: [
+            { url: 'https://www.youtube.com/watch?v=x', title: 'Lo-fi beats to code to', pinned: false },
+            { url: 'https://www.marmiton.org/recettes/', title: 'Recette du gratin dauphinois', pinned: false },
+            { url: 'https://addons.mozilla.org/firefox/', title: 'Add-ons for Firefox', pinned: true },
+          ] },
+        ],
+        extensions: [{ id: 'uBlock0@raymondhill.net', name: 'uBlock Origin', version: '1.62.0', enabled: true }],
+      },
+    },
+    { deviceId: 'c3d4e5f6-0000', ok: false, error: 'Cannot decrypt (different passphrase?)' },
+  ];
+}
 let managementGranted = true;
 const changeListeners = [];
 const listenerApi = (list) => ({ addListener: (fn) => list.push(fn) });
@@ -65,6 +91,7 @@ globalThis.chrome = {
     },
     onChanged: listenerApi(changeListeners),
   },
+  action: { setBadgeText: async () => {} },
   permissions: {
     contains: async () => managementGranted,
     request: async () => (managementGranted = true),

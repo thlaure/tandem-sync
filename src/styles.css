@@ -85,6 +85,7 @@ button {
 
 input[type="search"],
 input[type="text"],
+input[type="password"],
 textarea {
   box-sizing: border-box;
   width: 100%;
@@ -119,10 +120,22 @@ li.disabled .tab-title { color: var(--muted); text-decoration: line-through; }
 a { color: #2563eb; }
 
 /* --- M1: options form ---------------------------------------------------------------- */
-#settings label { display: block; font-weight: 600; margin-top: 16px; margin-bottom: 4px; }
-#settings label.checkbox { font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.options form label { display: block; font-weight: 600; margin-top: 16px; margin-bottom: 4px; }
+.options form label.checkbox { font-weight: 600; display: flex; gap: 6px; align-items: center; }
 .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
 .row { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
 button.primary { background: #2563eb; border-color: #2563eb; color: #fff; padding: 5px 16px; }
 button:disabled { opacity: 0.5; cursor: default; }
 code { font-size: 12px; }
+
+/* --- M2: sync --------------------------------------------------------------------------- */
+.options h2 { font-size: 15px; margin: 32px 0 8px; padding-top: 16px; border-top: 1px solid var(--border); }
+.error { color: #d93025; font-size: 12px; margin: 6px 0 0; }
+.error:empty { display: none; }
+button.danger { color: #d93025; border-color: color-mix(in srgb, #d93025 50%, transparent); }
+.device.remote h2 { font-weight: 600; }
+.device-error { color: #d93025; font-size: 12px; margin: 2px 0 8px; }
+.sync-banner { font-size: 12px; padding: 6px 8px; border-radius: 6px; margin-bottom: 8px; }
+.sync-banner.off { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.sync-banner.err { background: color-mix(in srgb, #d93025 12%, transparent); color: #d93025; }
+.section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 14px 0 6px; }

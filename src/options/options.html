@@ -33,7 +33,50 @@
       </div>
     </form>
 
-    <p class="hint">Sync with your other devices (backend, passphrase) comes in milestone M2.</p>
+    <h2>Sync with your other devices</h2>
+
+    <section id="sync-connected" hidden>
+      <p>
+        Connected to your <a id="gist-link" target="_blank" rel="noopener">private sync gist</a>.
+      </p>
+      <p id="sync-info" class="muted"></p>
+      <p id="sync-error" class="error" role="alert"></p>
+      <div class="row">
+        <button id="sync-now" type="button">Sync now</button>
+        <button id="disconnect" type="button" class="danger">Disconnect this device</button>
+        <span id="sync-status" class="muted" role="status"></span>
+      </div>
+    </section>
+
+    <form id="sync-setup" hidden>
+      <p class="hint">
+        Tabs are stored encrypted in a private
+        <a href="https://docs.github.com/en/get-started/writing-on-github/editing-and-sharing-content-with-gists" target="_blank" rel="noopener">GitHub Gist</a>
+        on your own account. GitHub only sees encrypted data.
+      </p>
+
+      <label for="token">GitHub token</label>
+      <input id="token" type="password" autocomplete="off" spellcheck="false" required />
+      <p class="hint">
+        <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Tandem%20Sync" target="_blank" rel="noopener">Create a token</a>
+        with only the <code>gist</code> scope, then paste it here. Use the same GitHub account on every device.
+      </p>
+
+      <label for="passphrase">Passphrase</label>
+      <input id="passphrase" type="password" autocomplete="new-password" minlength="10" required />
+      <label for="passphrase2">Repeat passphrase</label>
+      <input id="passphrase2" type="password" autocomplete="new-password" minlength="10" required />
+      <p class="hint">
+        At least 10 characters, the same on all your devices. It never leaves this device and cannot be recovered:
+        if you forget it, set up sync again with a new one.
+      </p>
+
+      <div class="row">
+        <button type="submit" class="primary" id="connect">Connect</button>
+        <span id="setup-status" class="muted" role="status"></span>
+      </div>
+      <p id="setup-error" class="error" role="alert"></p>
+    </form>
     <script type="module" src="options.js"></script>
   </body>
 </html>

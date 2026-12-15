@@ -1,16 +1,19 @@
 /**
  * Background: service worker on Chrome, event page on Firefox.
  *
- * Keeps this device's snapshot in storage.local up to date:
- * - tab/window/extension/settings events → debounced (10 s) re-snapshot;
- * - periodic alarm (15 min) as a safety net for missed events;
- * - "dirty" flag in storage.session so a pending snapshot survives the worker being killed.
+ * Keeps this device's snapshot in storage.local up to date and, when sync is configured,
+ * pushes it to the remote and pulls the other devices (see ./sync.ts):
+ * - tab/window/extension/settings events → debounced (10 s) snapshot + sync;
+ * - periodic alarm (15 min) as a safety net for missed events and to pull other devices;
+ * - "dirty" flag in storage.session so a pending snapshot survives the worker being killed;
+ * - retry alarm with exponential backoff after a failed sync.
  * All listeners are registered synchronously at top level so the browser can wake us.
  */
 import { api } from '../lib/browser';
 import { createDebouncer } from '../lib/debounce';
-import { MSG_SNAPSHOT_NOW } from '../lib/store';
+import { MSG_SYNC_NOW } from '../lib/store';
 import { collectAndStore, type CollectResult } from './collect';
+import { RETRY_ALARM, runSync } from './sync';
 
 const DEBOUNCE_MS = 10_000;
 const ALARM = 'tandem/periodic-snapshot';
@@ -18,11 +21,12 @@ const ALARM_PERIOD_MIN = 15;
 
 let running: Promise<CollectResult> | undefined;
 
-/** Run a snapshot; concurrent callers share the in-flight run. */
+/** Snapshot + sync; concurrent callers share the in-flight run. */
 function snapshotNow(): Promise<CollectResult> {
   running ??= collectAndStore()
     .then(async (result) => {
       await api.storage.session.set({ dirty: false });
+      await runSync(result.snapshot, result.hash);
       return result;
     })
     .finally(() => {
@@ -65,14 +69,17 @@ api.permissions.onRemoved.addListener(markDirty);
 
 // --- Settings changes ------------------------------------------------------------------
 api.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && 'settings' in changes) debouncer.trigger();
+  if (area !== 'local') return;
+  if ('settings' in changes) debouncer.trigger();
+  // Sync just connected/reconnected → publish and fetch right away.
+  if ('sync' in changes && changes.sync?.newValue) void snapshotNow();
 });
 
 // --- Lifecycle & periodic safety net -----------------------------------------------------
 api.runtime.onInstalled.addListener(() => void snapshotNow());
 api.runtime.onStartup.addListener(() => void snapshotNow());
 api.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM) void snapshotNow();
+  if (alarm.name === ALARM || alarm.name === RETRY_ALARM) void snapshotNow();
 });
 void api.alarms.get(ALARM).then((existing) => {
   if (!existing) void api.alarms.create(ALARM, { periodInMinutes: ALARM_PERIOD_MIN });
@@ -80,7 +87,7 @@ void api.alarms.get(ALARM).then((existing) => {
 
 // --- Messages from popup / options -----------------------------------------------------
 api.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
-  if ((message as { type?: string } | null)?.type !== MSG_SNAPSHOT_NOW) return undefined;
+  if ((message as { type?: string } | null)?.type !== MSG_SYNC_NOW) return undefined;
   snapshotNow().then(
     (result) => sendResponse({ ok: true, changed: result.changed }),
     (err: unknown) => sendResponse({ ok: false, error: String(err) }),

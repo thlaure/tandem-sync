@@ -34,6 +34,7 @@ async function getExtensions(): Promise<RawExtension[] | null> {
 
 export interface CollectResult {
   snapshot: Snapshot;
+  hash: string;
   changed: boolean;
 }
 
@@ -59,8 +60,8 @@ export async function collectAndStore(): Promise<CollectResult> {
 
   const hash = await hashSnapshot(snapshot);
   const { snapshotHash, snapshot: previous } = await getLocal('snapshotHash', 'snapshot');
-  if (hash === snapshotHash && previous) return { snapshot: previous, changed: false };
+  if (hash === snapshotHash && previous) return { snapshot: previous, hash, changed: false };
 
   await setLocal({ snapshot, snapshotHash: hash });
-  return { snapshot, changed: true };
+  return { snapshot, hash, changed: true };
 }

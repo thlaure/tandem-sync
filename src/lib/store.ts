@@ -1,6 +1,7 @@
 /** Typed access to `storage.local`. Everything here stays on this device. */
 import { api } from './browser';
 import type { Snapshot } from './snapshot';
+import type { RemoteDevice } from './sync';
 
 export interface Settings {
   /** Empty = use the default name ("Chrome on macOS"). */
@@ -11,12 +12,40 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = { deviceName: '', exclusions: [] };
 
+/** Connection to the remote store. Secrets live only in storage.local, never in storage.sync. */
+export interface SyncConfig {
+  backend: 'gist';
+  token: string;
+  gistId: string;
+  /** Raw AES key bytes (base64), derived from the passphrase. The passphrase itself is never stored. */
+  key: string;
+  connectedAt: number;
+}
+
+export interface SyncStatus {
+  lastPushAt?: number;
+  lastPullAt?: number;
+  lastError?: { message: string; at: number; retryable: boolean };
+  retryAttempt: number;
+}
+
 export interface LocalState {
   deviceId: string;
   settings: Settings;
   snapshot: Snapshot;
   snapshotHash: string;
+  sync: SyncConfig;
+  syncStatus: SyncStatus;
+  /** Hash of the last snapshot successfully uploaded (skip identical uploads). */
+  lastPushedHash: string;
+  /** Remote version (ETag) of the last pull (cheap "unchanged" checks). */
+  remoteVersion: string;
+  /** Decrypted snapshots of the other devices, cached for the popup. */
+  remoteDevices: RemoteDevice[];
 }
+
+/** Keys to wipe when sync is disconnected. */
+export const SYNC_KEYS = ['sync', 'syncStatus', 'lastPushedHash', 'remoteVersion', 'remoteDevices'] as const;
 
 export async function getLocal<K extends keyof LocalState>(...keys: K[]): Promise<Partial<Pick<LocalState, K>>> {
   return (await api.storage.local.get(keys)) as Partial<Pick<LocalState, K>>;
@@ -31,5 +60,5 @@ export async function getSettings(): Promise<Settings> {
   return { ...DEFAULT_SETTINGS, ...settings };
 }
 
-/** Message sent by UI pages to ask the background for an immediate snapshot. */
-export const MSG_SNAPSHOT_NOW = 'tandem/snapshot-now';
+/** Message sent by UI pages: take a snapshot now, then push/pull if sync is configured. */
+export const MSG_SYNC_NOW = 'tandem/sync-now';
