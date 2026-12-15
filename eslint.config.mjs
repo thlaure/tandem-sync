@@ -4,7 +4,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'artifacts/', 'node_modules/', 'demo/', 'store/', 'docs/'] },
+  { ignores: ['coverage/', 'reports/', 'dist/', 'artifacts/', 'node_modules/', 'demo/', 'store/', 'docs/'] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

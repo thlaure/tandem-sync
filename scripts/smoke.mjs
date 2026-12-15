@@ -73,8 +73,9 @@ async function chrome() {
     executablePath,
     headless: true,
     pipe: true,
-    enableExtensions: [DIST],
-    args: process.env.CI ? ['--no-sandbox'] : [],
+    // Chrome for Testing builds predating Extensions.loadUnpacked support the startup flag.
+    enableExtensions: true,
+    args: [`--load-extension=${DIST}`, ...(process.env.CI ? ['--no-sandbox'] : [])],
   });
   try {
     const workerTarget = await browser

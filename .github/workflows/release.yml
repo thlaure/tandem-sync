@@ -22,7 +22,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  quality:
+    if: github.ref_type == 'tag'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
   release:
+    needs: quality
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     # Store credentials live in this environment, limited to v* tags (Settings → Environments).
@@ -43,8 +49,9 @@ jobs:
           version=$(node -p "require('./package.json').version")
           test "v$version" = "$GITHUB_REF_NAME" || { echo "::error::tag $GITHUB_REF_NAME but package.json says $version"; exit 1; }
           echo "VERSION=$version" >> "$GITHUB_ENV"
-      - run: npm audit --audit-level=high
-      - run: npm run check
+      - name: Extract dated changelog entry
+        run: node scripts/release-notes.mjs "$VERSION" > "$RUNNER_TEMP/notes.md"
+      - run: npm run build
       - run: npm run package
       - run: npm run package:source
       - uses: actions/upload-artifact@v7
@@ -59,7 +66,7 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" artifacts/*.zip --clobber
           else
-            gh release create "$GITHUB_REF_NAME" artifacts/*.zip --title "Tandem Sync $VERSION" --generate-notes --verify-tag
+            gh release create "$GITHUB_REF_NAME" artifacts/*.zip --title "Tandem Sync $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
           fi
 
       - name: Submit to addons.mozilla.org

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -22,7 +23,17 @@ jobs:
       - run: npm audit --audit-level=high
       - run: npm run typecheck
       - run: npm run lint:code
-      - run: npm test
+      - run: npm run coverage
+      - name: Coverage summary
+        if: ${{ !cancelled() && hashFiles('coverage/coverage-summary.json') != '' }}
+        run: |
+          node -e 'const {total} = require("./coverage/coverage-summary.json"); for (const key of ["lines", "branches", "functions", "statements"]) console.log("- " + key + " coverage " + total[key].pct + "%")' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: unit-coverage
+          path: coverage/
+          retention-days: 7
       - run: npm run build
       - run: npm run lint
       - run: npm run package
@@ -54,6 +65,25 @@ jobs:
       - name: Smoke test (chrome)
         if: matrix.browser == 'chrome'
         run: npm run smoke
+        env:
+          CHROME_PATH: ${{ env.BROWSER_PATH }}
+      - name: Browser behavior scenarios
+        if: matrix.browser == 'chrome'
+        run: npm run behavior
+        env:
+          CHROME_PATH: ${{ env.BROWSER_PATH }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && matrix.browser == 'chrome' }}
+        with:
+          name: behavior-reports
+          path: reports/
+          retention-days: 7
+      - name: Encrypted Chrome and Firefox round trip
+        if: matrix.browser == 'chrome'
+        run: |
+          FIREFOX_PATH=$(npx @puppeteer/browsers install firefox@stable --path "$RUNNER_TEMP/browsers" | tail -1 | cut -d' ' -f2-)
+          export FIREFOX_PATH
+          npm run e2e
         env:
           CHROME_PATH: ${{ env.BROWSER_PATH }}
       - name: Smoke test (firefox)
