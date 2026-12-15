@@ -214,8 +214,52 @@ input[type="checkbox"] {
   gap: 4px;
 }
 .popup .actions button {
-  padding: 0 7px;
-  line-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  line-height: 18px;
+}
+.popup .actions svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.popup .actions button.busy svg {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .popup .actions button.busy svg {
+    animation: none;
+  }
+}
+
+/* Empty state: says what is missing and offers the one action that fixes it */
+.popup .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 0;
+}
+.popup .empty p {
+  margin: 0;
+}
+.popup .error-box {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--red);
+  border-radius: 6px;
+  color: var(--red);
 }
 
 .popup .search {

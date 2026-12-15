@@ -7,7 +7,7 @@
     "message": "Sync open tabs and installed extensions between Chrome and Firefox. End-to-end encrypted, no server."
   },
   "refreshNow": {
-    "message": "Refresh now"
+    "message": "Sync now"
   },
   "settings": {
     "message": "Settings"
@@ -112,16 +112,13 @@
     "message": "No other device yet. Install Tandem Sync on another browser and connect it with the same token and passphrase."
   },
   "noSnapshot": {
-    "message": "No snapshot yet. Click ⟳ to take one."
+    "message": "Nothing captured on this device yet. Tandem Sync records your open windows and tabs automatically, or you can do it now."
   },
   "statusOff": {
     "message": "○ sync off"
   },
   "statusError": {
     "message": "● sync error"
-  },
-  "statusSynced": {
-    "message": "● synced"
   },
   "statusSyncedAgo": {
     "message": "● synced {0}"
@@ -455,5 +452,17 @@
   },
   "saveFailed": {
     "message": "Could not save: {0}"
+  },
+  "refreshNowHint": {
+    "message": "Capture this device's tabs now and sync with your other devices"
+  },
+  "takeSnapshot": {
+    "message": "Capture my tabs now"
+  },
+  "statusPending": {
+    "message": "● waiting for first sync"
+  },
+  "backgroundDown": {
+    "message": "The extension's background service did not answer. Open chrome://extensions, then click the reload arrow on the Tandem Sync card."
   }
 }

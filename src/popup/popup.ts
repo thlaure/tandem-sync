@@ -18,6 +18,9 @@ const refreshButton = document.getElementById('refresh') as HTMLButtonElement;
 
 const STATE_KEYS = ['snapshot', 'remoteDevices', 'sync', 'syncStatus', 'extensionPrefs'] as const;
 let state: Partial<Pick<LocalState, (typeof STATE_KEYS)[number]>> = {};
+/** Set when the background service worker did not answer a "sync now" request. */
+let backgroundError = false;
+let busy = false;
 /** Open/closed state of <details> sections, kept across re-renders (filter typing, live updates). */
 const openState = new Map<string, boolean>();
 
@@ -306,9 +309,17 @@ function render(): void {
     nodes.push(el('p', { className: 'section-title', text: t('thisDevice') }));
   }
 
+  if (backgroundError) nodes.unshift(el('p', { className: 'error-box', text: t('backgroundDown') }));
   if (state.snapshot) nodes.push(...renderSnapshot(state.snapshot, query, true));
-  else nodes.push(el('p', { className: 'muted', text: t('noSnapshot') }));
+  else nodes.push(renderEmpty());
   content.replaceChildren(...nodes);
+}
+
+/** No snapshot yet: explain, and offer the action as a real button rather than a hint. */
+function renderEmpty(): HTMLElement {
+  const button = smallButton(busy ? t('syncing') : t('takeSnapshot'), t('refreshNowHint'), () => void refresh(), 'primary');
+  button.disabled = busy;
+  return el('div', { className: 'empty' }, el('p', { className: 'muted', text: t('noSnapshot') }), button);
 }
 
 /** Bottom status bar: sync state at a glance. */
@@ -323,8 +334,8 @@ function renderStatus(): void {
     cls = 'status-err';
   } else if (state.sync) {
     const last = status?.lastPullAt ?? status?.lastPushAt;
-    text = last ? t('statusSyncedAgo', timeAgo(last)) : t('statusSynced');
-    cls = 'status-ok';
+    text = last ? t('statusSyncedAgo', timeAgo(last)) : t('statusPending');
+    cls = last ? 'status-ok' : 'status-off';
   }
   target.textContent = text;
   target.className = cls;
@@ -336,13 +347,28 @@ async function load(): Promise<void> {
   renderStatus();
 }
 
+const refreshLabel = refreshButton.querySelector('span');
+
+function setBusy(value: boolean): void {
+  busy = value;
+  refreshButton.disabled = value;
+  refreshButton.classList.toggle('busy', value);
+  if (refreshLabel) refreshLabel.textContent = value ? t('syncing') : t('refreshNow');
+  render();
+}
+
+/** Ask the background for a snapshot + sync. A missing answer means the service worker is down. */
 async function refresh(): Promise<void> {
-  refreshButton.disabled = true;
+  if (busy) return;
+  setBusy(true);
   try {
-    const response = (await api.runtime.sendMessage({ type: MSG_SYNC_NOW })) as { ok: boolean; error?: string } | undefined;
+    const answer = api.runtime.sendMessage({ type: MSG_SYNC_NOW }) as Promise<{ ok: boolean; error?: string } | undefined>;
+    const timeout = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 30_000));
+    const response = await Promise.race([answer, timeout]).catch(() => undefined);
+    backgroundError = response === undefined;
     if (response && !response.ok) console.error('[tandem] refresh failed', response.error);
   } finally {
-    refreshButton.disabled = false;
+    setBusy(false);
   }
   await load();
 }

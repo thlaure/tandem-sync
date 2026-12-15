@@ -7,7 +7,7 @@
     "message": "Synchronise les onglets ouverts et les extensions entre Chrome et Firefox. Chiffré de bout en bout, sans serveur."
   },
   "refreshNow": {
-    "message": "Actualiser"
+    "message": "Synchroniser"
   },
   "settings": {
     "message": "Paramètres"
@@ -112,16 +112,13 @@
     "message": "Aucun autre appareil pour l'instant. Installez Tandem Sync sur un autre navigateur et connectez-le avec le même jeton et la même phrase secrète."
   },
   "noSnapshot": {
-    "message": "Pas encore d'instantané. Cliquez sur ⟳ pour en prendre un."
+    "message": "Rien n'a encore été capturé sur cet appareil. Tandem Sync enregistre vos fenêtres et onglets ouverts automatiquement, ou vous pouvez le faire maintenant."
   },
   "statusOff": {
     "message": "○ synchro désactivée"
   },
   "statusError": {
     "message": "● erreur de synchro"
-  },
-  "statusSynced": {
-    "message": "● synchronisé"
   },
   "statusSyncedAgo": {
     "message": "● synchronisé {0}"
@@ -455,5 +452,17 @@
   },
   "saveFailed": {
     "message": "Enregistrement impossible : {0}"
+  },
+  "refreshNowHint": {
+    "message": "Capturer les onglets de cet appareil maintenant et synchroniser avec vos autres appareils"
+  },
+  "takeSnapshot": {
+    "message": "Capturer mes onglets maintenant"
+  },
+  "statusPending": {
+    "message": "● en attente de la première synchro"
+  },
+  "backgroundDown": {
+    "message": "Le service d'arrière-plan de l'extension n'a pas répondu. Ouvrez chrome://extensions, puis cliquez sur la flèche de rechargement de la carte Tandem Sync."
   }
 }

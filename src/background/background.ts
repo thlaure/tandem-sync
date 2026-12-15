@@ -58,14 +58,25 @@ api.tabs.onUpdated.addListener((_tabId, change) => {
 api.windows.onCreated.addListener(markDirty);
 api.windows.onRemoved.addListener(markDirty);
 
-// --- Extensions (only present once the optional `management` permission is granted) ------
-if (api.management) {
-  api.management.onInstalled.addListener(markDirty);
-  api.management.onUninstalled.addListener(markDirty);
-  api.management.onEnabled.addListener(markDirty);
-  api.management.onDisabled.addListener(markDirty);
+// --- Extensions (events only exist once the optional `management` permission is granted) --
+// Chrome always exposes `chrome.management` (getSelf, uninstallSelf), but its events are
+// undefined without the permission, so check the events themselves. A throw here would kill
+// the whole service worker.
+let managementWatched = false;
+function watchManagement(): void {
+  const m = api.management;
+  if (managementWatched || !m?.onInstalled || !m.onUninstalled || !m.onEnabled || !m.onDisabled) return;
+  m.onInstalled.addListener(markDirty);
+  m.onUninstalled.addListener(markDirty);
+  m.onEnabled.addListener(markDirty);
+  m.onDisabled.addListener(markDirty);
+  managementWatched = true;
 }
-api.permissions.onAdded.addListener(markDirty);
+watchManagement();
+api.permissions.onAdded.addListener(() => {
+  watchManagement();
+  markDirty();
+});
 api.permissions.onRemoved.addListener(markDirty);
 
 // --- Settings changes ------------------------------------------------------------------
