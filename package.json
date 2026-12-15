@@ -16,7 +16,8 @@
     "start:chrome": "web-ext run --source-dir dist --target chromium",
     "package": "web-ext build --source-dir dist --artifacts-dir artifacts --overwrite-dest",
     "check": "npm run typecheck && npm run lint:code && npm test && npm run build && npm run lint",
-    "package:source": "mkdir -p artifacts && git archive --format=zip --prefix=tandem-sync/ -o artifacts/tandem-sync-source-$npm_package_version.zip HEAD"
+    "package:source": "mkdir -p artifacts && git archive --format=zip --prefix=tandem-sync/ -o artifacts/tandem-sync-source-$npm_package_version.zip HEAD",
+    "assets": "node scripts/render-assets.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

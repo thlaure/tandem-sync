@@ -1,4 +1,5 @@
-"""Generate the extension icons: two interlocked rings ('tandem') on a dark square tile,
+"""Generate the extension icons: two interlocked square frames ('tandem', two tiled windows) on a
+dark tile,
 in the Tokyo Night palette used by the UI. Stdlib only.
 
 Usage: python3 scripts/make-icons.py
@@ -13,11 +14,13 @@ BORDER = (65, 72, 104)  # #414868
 BLUE = (122, 162, 247)  # #7aa2f7
 MAGENTA = (187, 154, 247)  # #bb9af7
 SS = 4  # supersampling factor for anti-aliasing
+TILE_RADIUS = 0.10  # tight corners: tiling-WM look
 
 
-def on_ring(x: float, y: float, cx: float, r: float, w: float) -> bool:
-    d = ((x - cx) ** 2 + (y - 0.5) ** 2) ** 0.5
-    return r - w / 2 <= d <= r + w / 2
+def on_frame(x: float, y: float, cx: float, cy: float, half: float, w: float) -> bool:
+    """On the outline of a sharp-cornered square (Chebyshev distance from its centre)."""
+    d = max(abs(x - cx), abs(y - cy))
+    return half - w / 2 <= d <= half + w / 2
 
 
 def in_tile(x: float, y: float, radius: float) -> bool:
@@ -28,22 +31,21 @@ def in_tile(x: float, y: float, radius: float) -> bool:
 
 
 def color_at(x: float, y: float, size: int):
-    if not in_tile(x, y, 0.18):
+    if not in_tile(x, y, TILE_RADIUS):
         return None
-    # Thicker strokes on small sizes so the rings stay readable in the toolbar.
-    r, w = (0.21, 0.13) if size <= 32 else (0.22, 0.1)
-    left, right = 0.38, 0.62
-    a_left = on_ring(x, y, left, r, w)
-    a_right = on_ring(x, y, right, r, w)
-    # Interlock: the right ring passes over the left one at the top, under it at the bottom.
-    if a_left and a_right:
-        return BLUE if y > 0.5 else MAGENTA
-    if a_right:
+    # Thicker strokes on small sizes so the frames stay readable in the toolbar.
+    half, w = (0.2, 0.13) if size <= 32 else (0.2, 0.1)
+    blue = on_frame(x, y, 0.40, 0.42, half, w)  # up-left
+    magenta = on_frame(x, y, 0.60, 0.58, half, w)  # down-right
+    # Interlock: magenta passes over blue at the top-right crossing, under it at the bottom-left.
+    if blue and magenta:
+        return MAGENTA if x > 0.5 else BLUE
+    if magenta:
         return MAGENTA
-    if a_left:
+    if blue:
         return BLUE
     border = 1.5 / size
-    if not in_tile((x - border) / (1 - 2 * border), (y - border) / (1 - 2 * border), 0.18):
+    if not in_tile((x - border) / (1 - 2 * border), (y - border) / (1 - 2 * border), TILE_RADIUS):
         return BORDER
     return TILE
 

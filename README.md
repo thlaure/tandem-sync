@@ -77,7 +77,7 @@ Use the same GitHub account (one token, or one token per device) on all your bro
 2. Paste the token, choose a passphrase (10+ characters), type it again, click **Connect**.
    - First browser: the extension creates a private gist named `tandem:v1`.
    - Next browsers: it finds that gist; use the **same passphrase**, otherwise it refuses to connect.
-3. Click the toolbar icon: your other devices appear once they have synced (within a few seconds, or click ⟳).
+3. Click the toolbar icon: your other devices appear once they have synced (within a few seconds, or click **Sync now**).
 
 The token and the key derived from the passphrase stay in the browser's local storage; the passphrase itself is never stored and cannot be recovered. If you lose it, delete the `tandem:v1` gist on https://gist.github.com and connect every browser again with a new one.
 
