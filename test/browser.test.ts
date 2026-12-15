@@ -1,0 +1,21 @@
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+
+describe('detectBrowser', () => {
+  let detectBrowser: typeof import('../src/lib/browser').detectBrowser;
+
+  beforeAll(async () => {
+    // Minimal fake WebExtension global so the module can load outside a browser.
+    vi.stubGlobal('chrome', { runtime: { getURL: () => 'chrome-extension://abc/' } });
+    ({ detectBrowser } = await import('../src/lib/browser'));
+  });
+
+  it('recognises Firefox and Chrome extension origins', () => {
+    expect(detectBrowser('moz-extension://uuid/')).toBe('firefox');
+    expect(detectBrowser('chrome-extension://abc/')).toBe('chrome');
+    expect(detectBrowser('safari-web-extension://x/')).toBe('other');
+  });
+
+  it('defaults to the current runtime URL', () => {
+    expect(detectBrowser()).toBe('chrome');
+  });
+});

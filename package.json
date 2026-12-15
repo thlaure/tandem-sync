@@ -1,0 +1,25 @@
+{
+  "name": "tandem-sync",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal Chrome/Firefox extension to sync open tabs and installed extensions across browsers.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "lint": "web-ext lint --source-dir dist",
+    "start:firefox": "web-ext run --source-dir dist --target firefox-desktop",
+    "start:chrome": "web-ext run --source-dir dist --target chromium",
+    "package": "web-ext build --source-dir dist --artifacts-dir artifacts --overwrite-dest",
+    "check": "npm run typecheck && npm test && npm run build && npm run lint"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.300",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0",
+    "web-ext": "^8.3.0"
+  }
+}
