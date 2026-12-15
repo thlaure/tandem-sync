@@ -6,7 +6,7 @@
   <a href="https://github.com/thlaure/tandem-sync/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/thlaure/tandem-sync/ci.yml?branch=main&style=flat-square&label=ci&labelColor=1a1b26&color=9ece6a" /></a>
   <img alt="version" src="https://img.shields.io/github/package-json/v/thlaure/tandem-sync?style=flat-square&label=version&labelColor=1a1b26&color=7aa2f7" />
   <img alt="Chrome 121+" src="https://img.shields.io/badge/chrome-121%2B-7aa2f7?style=flat-square&labelColor=1a1b26" />
-  <img alt="Firefox 140+" src="https://img.shields.io/badge/firefox-140%2B-ff9e64?style=flat-square&labelColor=1a1b26" />
+  <img alt="Firefox 142+" src="https://img.shields.io/badge/firefox-142%2B-ff9e64?style=flat-square&labelColor=1a1b26" />
   <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-v3-bb9af7?style=flat-square&labelColor=1a1b26" />
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/thlaure/tandem-sync?style=flat-square&labelColor=1a1b26&color=7dcfff" /></a>
 </p>
@@ -22,6 +22,7 @@
   <a href="#-how-it-works">How it works</a> ·
   <a href="#-privacy--security">Privacy</a> ·
   <a href="#-develop">Develop</a> ·
+  <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="ROADMAP.md">Roadmap</a>
 </p>
@@ -81,23 +82,38 @@ Use the same GitHub account (one token, or one token per device) on all your bro
    - Next browsers: it finds that gist; use the **same passphrase**, otherwise it refuses to connect.
 3. Click the toolbar icon: your other devices appear once they have synced (within a few seconds, or click **Sync now**).
 
-The token and the key derived from the passphrase stay in the browser's local storage; the passphrase itself is never stored and cannot be recovered. If you lose it, delete the `tandem:v1` gist on https://gist.github.com and connect every browser again with a new one.
+The token and the key derived from the passphrase stay in the browser's local storage; the passphrase itself is never stored and cannot be recovered. If you lose it, read the [recovery precautions](docs/TROUBLESHOOTING.md#the-passphrase-fails) before resetting sync.
 
 **Replacing an expired or revoked token:** settings → **Disconnect this device**, then connect again with the new token and the same passphrase. You can revoke a token at any time in GitHub → *Settings* → *Developer settings* → *Personal access tokens*.
 
 ## ❯ How it works
 
+```mermaid
+flowchart TB
+  subgraph Local["Each Chrome or Firefox profile"]
+    tabs["Regular web tabs"] --> filter["Apply site exclusions"]
+    bookmarks["Optional bookmarks"] --> filter
+    filter --> snapshot["Local snapshot"]
+    inventory["Optional extension inventory"] --> snapshot
+    snapshot --> seal["Compress and encrypt with AES-256-GCM"]
+    pass["Passphrase at setup"] --> derive["PBKDF2 with shared salt"]
+    derive --> key["Derived key in local storage"]
+    key --> seal
+    key --> open["Decrypt and decompress locally"]
+    open --> cache["Cached remote snapshots"]
+    cache --> popup["Popup"]
+  end
+  subgraph Remote["Private GitHub Gist"]
+    meta["tandem.json · salt and encrypted key check"]
+    files["One encrypted file per profile"]
+  end
+  meta --> derive
+  seal -->|Write own file| files
+  files -->|Read other profiles| open
 ```
- ┌─ Chrome · work laptop ─┐                              ┌─ Firefox · home ───────┐
- │ tabs + extensions      │                              │ tabs + extensions      │
- │   → snapshot (JSON)    │      your private gist       │   → snapshot (JSON)    │
- │   → gzip               │   ┌──────────────────────┐   │   → gzip               │
- │   → AES-256-GCM ───────┼──▶│ tandem.json   (salt) │◀──┼─── AES-256-GCM         │
- │                        │   │ device-<uuid>.json   │   │                        │
- │ popup ◀── decrypt ◀────┼───│ device-<uuid>.json   │───┼──▶ decrypt ──▶ popup   │
- └────────────────────────┘   └──────────────────────┘   └────────────────────────┘
-                      api.github.com only · each device writes only its own file
-```
+
+Each profile runs the same flow. The token authenticates GitHub requests.
+The passphrase and derived key stay on the device.
 
 - A snapshot is taken 10 s after tab changes, and every 15 min. It is uploaded only if its content changed (SHA-256), so idle browsers make no writes.
 - Each device writes **only its own file**: no merge, no conflicts. Others are pulled when you open the popup (cheap `304 Not Modified` when nothing changed).
@@ -122,6 +138,9 @@ npm run start:chrome    # Chromium with dist/chrome/ loaded (web-ext; branded Ch
 npm run start:firefox   # Firefox with dist/firefox/ loaded (web-ext)
 npm run check           # typecheck + ESLint + tests + build + web-ext lint
 npm run smoke           # load dist/chrome/ in Chrome for Testing, check the background really runs
+npm run coverage        # Vitest and DOM tests with coverage gates
+npm run behavior        # Cucumber scenarios, requires CHROME_PATH
+npm run e2e             # encrypted round trip, requires CHROME_PATH and FIREFOX_PATH
 npm run smoke -- --firefox  # same in Firefox (or Zen) from dist/firefox/
 npm run package         # store zips in artifacts/ (one per browser)
 npm run package:source  # source zip of HEAD for the AMO review
@@ -157,7 +176,7 @@ docs/                  README banner and social preview (docs/banner.html)
 
 </details>
 
-Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+See the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
 
 ## ❯ License
 
