@@ -59,11 +59,24 @@ if (syncMode !== 'off') {
         extensions: [{ id: 'uBlock0@raymondhill.net', name: 'uBlock Origin', version: '1.62.0', enabled: true }],
       },
     },
+    {
+      deviceId: 'old-laptop', ok: true,
+      snapshot: {
+        schema: 1, deviceId: 'old-laptop', deviceName: 'Old laptop', browser: 'chrome', updatedAt: now - 45 * 86_400_000,
+        windows: [{ focused: true, tabs: [{ url: 'https://example.com/', title: 'Example Domain', pinned: false }] }],
+      },
+    },
     { deviceId: 'c3d4e5f6-0000', ok: false, error: 'Cannot decrypt (different passphrase?)' },
   ];
 }
 let managementGranted = true;
 const changeListeners = [];
+// Browser actions are recorded instead of performed (inspect window.__calls).
+const calls = (globalThis.__calls = []);
+const record = (name) => async (...args) => {
+  calls.push([name, ...args]);
+  return { id: calls.length, windowId: 1, tabs: [{ id: 99 }] };
+};
 const listenerApi = (list) => ({ addListener: (fn) => list.push(fn) });
 
 globalThis.chrome = {
@@ -75,7 +88,15 @@ globalThis.chrome = {
     openOptionsPage: async () => {
       location.href = 'options.html';
     },
-    sendMessage: async () => {
+    sendMessage: async (message) => {
+      if (message?.type !== 'tandem/sync-now') {
+        calls.push(['sendMessage', message]);
+        if (message?.type === 'tandem/remove-device') {
+          store.remoteDevices = store.remoteDevices.filter((d) => d.deviceId !== message.deviceId);
+          changeListeners.forEach((fn) => fn({ remoteDevices: {} }, 'local'));
+        }
+        return { ok: true };
+      }
       store.snapshot = { ...store.snapshot, updatedAt: Date.now() };
       changeListeners.forEach((fn) => fn({ snapshot: {} }, 'local'));
       return { ok: true, changed: true };
@@ -92,6 +113,8 @@ globalThis.chrome = {
     onChanged: listenerApi(changeListeners),
   },
   action: { setBadgeText: async () => {} },
+  tabs: { create: record('tabs.create'), update: record('tabs.update'), query: async () => [] },
+  windows: { update: record('windows.update') },
   permissions: {
     contains: async () => managementGranted,
     request: async () => (managementGranted = true),

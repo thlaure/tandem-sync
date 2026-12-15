@@ -454,3 +454,43 @@ li.disabled .tab-title {
 [role="status"]:not(:empty) {
   color: var(--green);
 }
+
+/* --- M3: actions ------------------------------------------------------------------------ */
+li.clickable {
+  cursor: pointer;
+}
+li.clickable:focus-visible {
+  outline: none;
+  background: var(--bg-hl);
+  box-shadow: inset 2px 0 0 var(--blue);
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+summary > span {
+  flex: 1;
+}
+button.inline {
+  font-size: 10px;
+  line-height: 14px;
+  padding: 0 6px;
+  font-weight: 400;
+  opacity: 0;
+}
+summary:hover button.inline,
+summary:focus-within button.inline,
+.device h2 button.inline {
+  opacity: 1;
+}
+.device h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.device.stale h2,
+.device.stale + details summary {
+  opacity: 0.55;
+}

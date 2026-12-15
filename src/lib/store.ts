@@ -62,3 +62,12 @@ export async function getSettings(): Promise<Settings> {
 
 /** Message sent by UI pages: take a snapshot now, then push/pull if sync is configured. */
 export const MSG_SYNC_NOW = 'tandem/sync-now';
+/** Recreate a remote window (done in the background: the popup closes when the window opens). */
+export const MSG_OPEN_WINDOW = 'tandem/open-window';
+/** Remove another device's file from the remote (stale or undecryptable device). */
+export const MSG_REMOVE_DEVICE = 'tandem/remove-device';
+
+export type Message =
+  | { type: typeof MSG_SYNC_NOW }
+  | { type: typeof MSG_OPEN_WINDOW; tabs: import('./snapshot').TabSnap[] }
+  | { type: typeof MSG_REMOVE_DEVICE; deviceId: string };

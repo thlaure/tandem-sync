@@ -11,9 +11,10 @@
  */
 import { api } from '../lib/browser';
 import { createDebouncer } from '../lib/debounce';
-import { MSG_SYNC_NOW } from '../lib/store';
+import { MSG_OPEN_WINDOW, MSG_REMOVE_DEVICE, MSG_SYNC_NOW, type Message } from '../lib/store';
 import { collectAndStore, type CollectResult } from './collect';
-import { RETRY_ALARM, runSync } from './sync';
+import { openWindow } from './open';
+import { removeDevice, RETRY_ALARM, runSync } from './sync';
 
 const DEBOUNCE_MS = 10_000;
 const ALARM = 'tandem/periodic-snapshot';
@@ -86,11 +87,27 @@ void api.alarms.get(ALARM).then((existing) => {
 });
 
 // --- Messages from popup / options -----------------------------------------------------
-api.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
-  if ((message as { type?: string } | null)?.type !== MSG_SYNC_NOW) return undefined;
-  snapshotNow().then(
-    (result) => sendResponse({ ok: true, changed: result.changed }),
-    (err: unknown) => sendResponse({ ok: false, error: String(err) }),
+function handle(message: Message): Promise<unknown> | undefined {
+  switch (message.type) {
+    case MSG_SYNC_NOW:
+      return snapshotNow().then((result) => ({ changed: result.changed }));
+    case MSG_OPEN_WINDOW:
+      return openWindow(message.tabs);
+    case MSG_REMOVE_DEVICE:
+      return removeDevice(message.deviceId);
+    default:
+      return undefined;
+  }
+}
+
+api.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+  // Only accept messages from our own pages.
+  if (sender.id !== api.runtime.id || typeof (message as Message | null)?.type !== 'string') return undefined;
+  const pending = handle(message as Message);
+  if (!pending) return undefined;
+  pending.then(
+    (result) => sendResponse({ ok: true, result }),
+    (err: unknown) => sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) }),
   );
   return true; // keep the channel open for the async response
 });

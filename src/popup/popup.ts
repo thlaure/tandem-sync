@@ -1,7 +1,9 @@
 import { api, detectBrowser } from '../lib/browser';
 import { browserLabel, shortHost, timeAgo } from '../lib/format';
+import { isStale } from '../lib/open';
 import { countTabs, type Snapshot, type TabSnap } from '../lib/snapshot';
-import { getLocal, MSG_SYNC_NOW, type LocalState } from '../lib/store';
+import { getLocal, MSG_OPEN_WINDOW, MSG_REMOVE_DEVICE, MSG_SYNC_NOW, type LocalState, type Message } from '../lib/store';
+import { focusTab, openTab } from '../background/open';
 import type { RemoteDevice } from '../lib/sync';
 
 const content = document.getElementById('content') as HTMLElement;
@@ -12,8 +14,12 @@ let state: Partial<Pick<LocalState, 'snapshot' | 'remoteDevices' | 'sync' | 'syn
 /** Open/closed state of <details> sections, kept across re-renders (filter typing, live updates). */
 const openState = new Map<string, boolean>();
 
-function section(key: string, summary: string, defaultOpen: boolean): HTMLDetailsElement {
-  const details = el('details', {}, el('summary', { text: summary }));
+function send(message: Message): Promise<unknown> {
+  return api.runtime.sendMessage(message);
+}
+
+function section(key: string, summary: string | Node, defaultOpen: boolean): HTMLDetailsElement {
+  const details = el('details', {}, typeof summary === 'string' ? el('summary', { text: summary }) : summary);
   details.open = openState.get(key) ?? defaultOpen;
   details.addEventListener('toggle', () => openState.set(key, details.open));
   return details;
@@ -37,23 +43,83 @@ function matches(tab: TabSnap, query: string): boolean {
   return !query || tab.title.toLowerCase().includes(query) || tab.url.toLowerCase().includes(query);
 }
 
-function renderTab(tab: TabSnap): HTMLLIElement {
-  const li = el('li', { className: 'tab', title: tab.url });
+/**
+ * Tab row. Remote: click opens it here (Ctrl/Cmd/middle-click: in the background).
+ * Own device: click switches to that tab.
+ */
+function renderTab(tab: TabSnap, own: boolean): HTMLLIElement {
+  const li = el('li', { className: 'tab clickable', title: `${own ? 'Switch to' : 'Open'} ${tab.url}` });
+  li.tabIndex = 0;
+  li.setAttribute('role', 'link');
   if (tab.pinned) li.append(el('span', { className: 'pin', text: '▲', title: 'Pinned' }));
   li.append(el('span', { className: 'tab-title', text: tab.title }), el('span', { className: 'host', text: shortHost(tab.url) }));
+
+  const activate = (background: boolean) => {
+    const done = own ? focusTab(tab.url) : openTab(tab.url, !background);
+    void done.then(() => {
+      if (!background) window.close();
+    });
+  };
+  li.addEventListener('click', (event) => activate(event.ctrlKey || event.metaKey));
+  li.addEventListener('auxclick', (event) => {
+    if (event.button === 1) activate(true);
+  });
+  li.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') activate(event.ctrlKey || event.metaKey);
+  });
   return li;
+}
+
+function windowSummary(label: string, tabs: TabSnap[] | null): HTMLElement {
+  const summary = el('summary', {}, el('span', { text: label }));
+  if (tabs) {
+    const button = el('button', { className: 'inline', text: 'open all', title: 'Open these tabs in a new window' });
+    button.type = 'button';
+    button.addEventListener('click', (event) => {
+      event.preventDefault(); // don't toggle the <details>
+      event.stopPropagation();
+      void send({ type: MSG_OPEN_WINDOW, tabs }).finally(() => window.close());
+    });
+    summary.append(button);
+  }
+  return summary;
+}
+
+/** Two-step "remove" button (popups can't reliably show confirm dialogs). */
+function removeButton(deviceId: string): HTMLButtonElement {
+  const button = el('button', { className: 'inline danger', text: 'remove', title: 'Delete this device from the sync gist' });
+  button.type = 'button';
+  let armed = false;
+  button.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      button.textContent = 'sure?';
+      setTimeout(() => {
+        armed = false;
+        button.textContent = 'remove';
+      }, 3000);
+      return;
+    }
+    button.disabled = true;
+    void send({ type: MSG_REMOVE_DEVICE, deviceId });
+  });
+  return button;
 }
 
 function renderSnapshot(snapshot: Snapshot, query: string, own: boolean): Node[] {
   const nodes: Node[] = [];
   const keyPrefix = own ? 'own' : snapshot.deviceId;
 
-  const meta = ` · ${countTabs(snapshot)} tabs · ${own ? 'changed' : 'updated'} ${timeAgo(snapshot.updatedAt)}`;
+  const stale = !own && isStale(snapshot.updatedAt);
+  const tabCount = countTabs(snapshot);
+  const meta = ` · ${tabCount} tab${tabCount === 1 ? '' : 's'} · ${own ? 'changed' : 'updated'} ${timeAgo(snapshot.updatedAt)}${stale ? ' · stale' : ''}`;
+  const title = el('h2', { text: own ? `${snapshot.deviceName} (this device)` : snapshot.deviceName });
+  if (stale) title.append(removeButton(snapshot.deviceId));
   nodes.push(
     el(
       'section',
-      { className: own ? 'device' : 'device remote' },
-      el('h2', { text: own ? `${snapshot.deviceName} (this device)` : snapshot.deviceName }),
+      { className: `device${own ? '' : ' remote'}${stale ? ' stale' : ''}` },
+      title,
       el(
         'p',
         { className: 'muted' },
@@ -69,8 +135,9 @@ function renderSnapshot(snapshot: Snapshot, query: string, own: boolean): Node[]
     if (tabs.length === 0) return;
     shown += tabs.length;
     // Remote windows start collapsed unless a filter is active.
-    const details = section(`${keyPrefix}-window-${i}`, `Window ${i + 1}${win.focused ? ' · current' : ''} (${tabs.length})`, own || !!query);
-    details.append(el('ul', { className: 'tabs' }, ...tabs.map(renderTab)));
+    const label = `Window ${i + 1}${win.focused ? ' · current' : ''} (${tabs.length})`;
+    const details = section(`${keyPrefix}-window-${i}`, windowSummary(label, own ? null : tabs), own || !!query);
+    details.append(el('ul', { className: 'tabs' }, ...tabs.map((t) => renderTab(t, own))));
     nodes.push(details);
   });
   if (shown === 0) nodes.push(el('p', { className: 'muted', text: query ? 'No tab matches.' : 'No syncable tabs.' }));
@@ -124,7 +191,7 @@ function renderRemote(device: RemoteDevice, query: string): Node[] {
     el(
       'section',
       { className: 'device remote' },
-      el('h2', { text: `Unknown device (${device.deviceId.slice(0, 8)})` }),
+      el('h2', { text: `Unknown device (${device.deviceId.slice(0, 8)})` }, removeButton(device.deviceId)),
       el('p', { className: 'device-error', text: device.error }),
     ),
   ];

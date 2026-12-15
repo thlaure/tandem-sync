@@ -79,9 +79,13 @@ export async function runSync(snapshot: Snapshot, hash: string): Promise<void> {
   await setLocal({ syncStatus: status });
 }
 
-/** Best-effort removal of this device's file when disconnecting. */
-export async function removeOwnFile(config: SyncConfig, deviceId: string): Promise<void> {
-  await remoteFor(config).removeFile(deviceFile(deviceId));
+/** Delete another device's file from the remote and drop it from the local cache. */
+export async function removeDevice(deviceId: string): Promise<void> {
+  const { sync, remoteDevices, deviceId: ownId } = await getLocal('sync', 'remoteDevices', 'deviceId');
+  if (!sync) return;
+  if (deviceId === ownId) throw new Error('Refusing to remove this device (use Disconnect in settings)');
+  await remoteFor(sync).removeFile(deviceFile(deviceId));
+  await setLocal({ remoteDevices: (remoteDevices ?? []).filter((d) => d.deviceId !== deviceId) });
 }
 
 export async function clearBadge(): Promise<void> {
