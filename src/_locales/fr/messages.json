@@ -262,7 +262,7 @@
     "message": "Enregistrer"
   },
   "saved": {
-    "message": "Enregistré."
+    "message": "Enregistré. Vos autres appareils verront le changement à la prochaine synchro."
   },
   "syncTitle": {
     "message": "Synchroniser avec vos autres appareils"
@@ -449,5 +449,11 @@
   },
   "tokenStep5": {
     "message": "Sur vos autres navigateurs, utilisez un jeton du même compte GitHub (le même ou un nouveau) et la même phrase secrète."
+  },
+  "savedButton": {
+    "message": "✓ Enregistré"
+  },
+  "saveFailed": {
+    "message": "Enregistrement impossible : {0}"
   }
 }

@@ -75,12 +75,29 @@ theme.addEventListener('change', () => {
   void updateSettings({ theme: value });
 });
 
+const saveButton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   void (async () => {
-    await updateSettings({ deviceName: deviceName.value.trim(), exclusions: parsePatterns(exclusions.value) });
-    await api.runtime.sendMessage({ type: MSG_SYNC_NOW }).catch(() => undefined);
+    saveButton.disabled = true;
+    try {
+      await updateSettings({ deviceName: deviceName.value.trim(), exclusions: parsePatterns(exclusions.value) });
+    } catch (err) {
+      saveButton.disabled = false;
+      showStatus(t('saveFailed', err instanceof Error ? err.message : String(err)));
+      return;
+    }
+    // Confirm as soon as the settings are stored; the sync that follows can take seconds.
+    saveButton.textContent = t('savedButton');
+    saveButton.classList.add('done');
     showStatus(t('saved'));
+    setTimeout(() => {
+      saveButton.textContent = t('save');
+      saveButton.classList.remove('done');
+      saveButton.disabled = false;
+    }, 2000);
+    void api.runtime.sendMessage({ type: MSG_SYNC_NOW }).catch(() => undefined);
   })();
 });
 

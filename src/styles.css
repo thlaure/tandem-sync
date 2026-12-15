@@ -611,3 +611,12 @@ button.inline-text {
 .options ol.steps li::marker {
   color: var(--blue);
 }
+
+/* Save confirmation (options): the button itself turns green for a moment. */
+button.primary.done,
+button.primary.done:disabled {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--bg);
+  opacity: 1;
+}

@@ -262,7 +262,7 @@
     "message": "Save"
   },
   "saved": {
-    "message": "Saved."
+    "message": "Saved. Your other devices will see the change at the next sync."
   },
   "syncTitle": {
     "message": "Sync with your other devices"
@@ -449,5 +449,11 @@
   },
   "tokenStep5": {
     "message": "On your other browsers, use a token from the same GitHub account (the same one, or a new one) and the same passphrase."
+  },
+  "savedButton": {
+    "message": "✓ Saved"
+  },
+  "saveFailed": {
+    "message": "Could not save: {0}"
   }
 }
