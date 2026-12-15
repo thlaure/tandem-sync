@@ -108,13 +108,27 @@ Show the user the open tabs and installed extensions of their other browsers (Ch
 
 ---
 
+## Automated releases (CI)
+
+After the first version of each store is live, new versions ship by pushing a `vX.Y.Z` tag (see CONTRIBUTING, *Releasing*). The Release workflow reads its credentials from the GitHub environment `stores` (Settings → Environments), limited to `v*` tags:
+
+| Name | Kind | Where it comes from |
+|------|------|---------------------|
+| `AMO_JWT_ISSUER`, `AMO_JWT_SECRET` | secret | https://addons.mozilla.org/en-US/developers/addon/api/key/ (set) |
+| `CWS_SERVICE_ACCOUNT_JSON` | secret | Google Cloud: create a project, enable the *Chrome Web Store API*, create a service account and a JSON key. Add the service account's email in the Chrome Web Store dashboard → *Account* → *Service account*. |
+| `CWS_PUBLISHER_ID` | variable | Chrome Web Store dashboard → *Publisher* → *Settings* |
+| `CWS_EXTENSION_ID` | variable | the item id, shown in the dashboard once the first version is uploaded |
+
+The Chrome Web Store API cannot create an item: the first Chrome version is uploaded by hand in the dashboard. AMO accepts new versions of the existing add-on; the listing (texts, screenshots, privacy policy) is kept and edited on AMO.
+
 ## Checklist before submitting
 
 - [x] Public privacy policy URL: https://github.com/thlaure/tandem-sync/blob/main/PRIVACY.md
 - [x] `LICENSE` (MIT).
 - [x] Automated checks on the built packages: Chrome for Testing and Firefox (`npm run smoke`, run by CI on every push), 0 lint warnings, reproducible source build.
 - [ ] Test by hand with two real browsers: connect both with the same token and passphrase, open a remote tab and a whole window, enable extensions (Firefox shows the data-collection consent), export/import.
-- [ ] Tag `v1.0.0` on `main`, then `npm run package` and `npm run package:source` from the tag.
+- [x] Tag `v1.0.0` on `main`, then `npm run package` and `npm run package:source` from the tag.
 - [ ] CWS: one-time developer registration fee (US$5), upload `tandem-sync-chrome-1.0.0.zip`, fill the listing (EN + FR), privacy tab, screenshots, promo tile. Review usually takes a few days.
-- [ ] AMO: upload `tandem-sync-firefox-1.0.0.zip`, choose "On this site", desktop only, upload the source zip, reviewer notes, listing (EN + FR), screenshots.
+- [x] AMO: submitted 2026-12-15 with `web-ext sign --channel listed` (package, source zip, listing EN + FR, desktop only, reviewer notes), then privacy policy, icon and screenshots through the AMO API. Waiting for review: https://addons.mozilla.org/en-US/developers/addon/tandem-sync/versions
 - [ ] After approval: put the store links in README.
+- [ ] Chrome Web Store automation: add `CWS_SERVICE_ACCOUNT_JSON`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID` to the `stores` environment (see *Automated releases*).
