@@ -83,18 +83,38 @@ TypeScript strict, small functions, comments explaining *why*. UI follows the To
 
 ## Releasing (maintainers)
 
-1. Bump `version` in `package.json` on `dev` (the build copies it into both manifests).
-2. Move the entries shipping in this release under `## [X.Y.Z] - YYYY-MM-DD` below **Unreleased**.
-   Keep pending changes under **Unreleased**. Add a link to `compare/vPREVIOUS...vX.Y.Z`
-   and update the **Unreleased** link to `compare/vX.Y.Z...dev`. Check the date before tagging.
-   Preview the notes with `node scripts/release-notes.mjs X.Y.Z`. A missing, duplicate,
-   undated or empty section stops the release. New GitHub releases use this section as
-   their body. Rebuilding an existing release preserves its edited notes.
-3. Merge `dev` into `main` through a pull request.
-4. Tag `main` with that version and push the tag:
+### One-time transition to 1.2.0
 
-   ```sh
-   git tag -a v1.2.3 -m "Tandem Sync 1.2.3" origin/main && git push origin v1.2.3
-   ```
+Wait for the first Chrome and Firefox store approvals. The package and Release Please
+manifest already say 1.2.0. On `dev`, run `node scripts/prepare-changelog.mjs 1.2.0`
+and review `node scripts/release-notes.mjs 1.2.0`. Merge that change into `main`
+through a PR. On the reviewed commit, create and push the annotated `v1.2.0` tag.
+This starts publication. Release Please waits until the GitHub release is public.
 
-The **Release** workflow (`.github/workflows/release.yml`) runs the same CI gates on the tag, checks the version against `package.json`, extracts the release notes, builds the Chrome, Firefox and source zips, attaches them to a GitHub Release, and submits them to addons.mozilla.org and the Chrome Web Store. Store credentials live in the `stores` environment, usable only by `v*` tags (see `store/LISTING.md`). A store whose credentials are missing is skipped and named in the run summary.
+### Subsequent releases
+
+1. Merge changes from `dev` into `main`. Keep Conventional Commit subjects and
+   user-facing notes under **Unreleased**. Use `fix:` or `perf:` for patches, `feat:`
+   for minor releases and `feat!:` or a `BREAKING CHANGE:` footer for major releases.
+   Documentation, CI and test commits alone do not request a release.
+2. Release Please opens or updates a separate release PR against `main`. It updates
+   the package, lockfile and release manifest. The workflow moves the reviewed
+   Unreleased entries into a dated section and updates the comparison links.
+   If release notes are missing, add them via `dev` and merge again.
+3. Review the proposed version, date, changelog, permissions and store disclosures.
+   If GitHub asks for approval to run automation-created PR checks, approve the runs.
+   The workflow also dispatches CI on the release branch. Merge the release PR
+   only when ready to publish. The bot never approves or merges PRs.
+4. Release Please creates the tag and GitHub release. The workflow explicitly
+   dispatches Release on the tag because GitHub suppresses push triggers for
+   tags created with its workflow token. The tag reruns CI before uploading
+   Chrome, Firefox and source archives, applying the reviewed notes and submitting
+   to configured stores. Check the summary for skipped stores.
+5. Bring `main` back into `dev` before the next change so the release metadata and
+   empty Unreleased section carry forward. Use a fast-forward when possible.
+
+The repository needs GitHub Actions permission to create pull requests. The release
+workflow uses the tag-only `stores` environment described in [the store guide](store/LISTING.md).
+For a failed dispatch, select **Actions → Release → Run workflow** on the exact tag.
+Keep publication off for archive-only retries. Enable generated notes only to replace
+the existing release body with the changelog. Check each store before resubmitting.

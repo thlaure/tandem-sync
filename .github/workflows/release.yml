@@ -9,6 +9,10 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      generated:
+        description: Replace Release Please's generated notes with the reviewed changelog
+        type: boolean
+        default: false
       publish:
         description: Submit to the stores (otherwise only build and attach to the GitHub Release)
         type: boolean
@@ -62,8 +66,12 @@ jobs:
       - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GENERATED: ${{ inputs.generated }}
         run: |
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            if [ "$GENERATED" = true ]; then
+              gh release edit "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
+            fi
             gh release upload "$GITHUB_REF_NAME" artifacts/*.zip --clobber
           else
             gh release create "$GITHUB_REF_NAME" artifacts/*.zip --title "Tandem Sync $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag
