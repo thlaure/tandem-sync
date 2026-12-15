@@ -34,3 +34,15 @@ FIREFOX_PATH="/Applications/Firefox.app/Contents/MacOS/firefox" npm run smoke --
 ## Style
 
 TypeScript strict, small functions, comments explaining *why*. UI follows the Tokyo Night palette defined at the top of `src/styles.css`.
+
+## Releasing (maintainers)
+
+1. Bump `version` in `package.json` on `dev` (the build copies it into both manifests).
+2. Merge `dev` into `main` through a pull request.
+3. Tag `main` with that version and push the tag:
+
+   ```sh
+   git tag -a v1.2.3 -m "Tandem Sync 1.2.3" origin/main && git push origin v1.2.3
+   ```
+
+The **Release** workflow (`.github/workflows/release.yml`) then checks the tag matches `package.json`, runs `npm audit` and `npm run check`, builds the Chrome, Firefox and source zips, attaches them to a GitHub Release, and submits them to addons.mozilla.org and the Chrome Web Store. Store credentials live in the `stores` environment, usable only by `v*` tags (see `store/LISTING.md`). A store whose credentials are missing is skipped and named in the run summary.

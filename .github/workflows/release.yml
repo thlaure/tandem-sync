@@ -1,0 +1,92 @@
+name: Release
+
+# Push a tag vX.Y.Z (matching package.json) to build the store packages, attach them to a GitHub
+# Release and submit them to addons.mozilla.org and the Chrome Web Store.
+# Re-run for an existing tag without submitting: Actions → Release → Run workflow, pick the tag,
+# leave "publish" unticked.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Submit to the stores (otherwise only build and attach to the GitHub Release)
+        type: boolean
+        default: false
+
+permissions:
+  contents: write # create the GitHub Release
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    # Store credentials live in this environment, limited to v* tags (Settings → Environments).
+    environment: stores
+    env:
+      PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+      HAS_AMO: ${{ secrets.AMO_JWT_ISSUER != '' && secrets.AMO_JWT_SECRET != '' }}
+      HAS_CWS: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON != '' && vars.CWS_PUBLISHER_ID != '' && vars.CWS_EXTENSION_ID != '' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tag matches package.json version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "::error::tag $GITHUB_REF_NAME but package.json says $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: npm audit --audit-level=high
+      - run: npm run check
+      - run: npm run package
+      - run: npm run package:source
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tandem-sync-${{ env.VERSION }}
+          path: artifacts/*.zip
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" artifacts/*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" artifacts/*.zip --title "Tandem Sync $VERSION" --generate-notes --verify-tag
+          fi
+
+      - name: Submit to addons.mozilla.org
+        if: env.PUBLISH == 'true' && env.HAS_AMO == 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: >
+          npx web-ext sign --source-dir dist/firefox --channel listed
+          --upload-source-code "artifacts/tandem-sync-source-$VERSION.zip"
+          --approval-timeout 0 --artifacts-dir "$RUNNER_TEMP/amo"
+
+      - name: Submit to the Chrome Web Store
+        if: env.PUBLISH == 'true' && env.HAS_CWS == 'true'
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
+        run: node scripts/publish-chrome.mjs "artifacts/tandem-sync-chrome-$VERSION.zip"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Tandem Sync $VERSION"
+            echo "- GitHub Release: ${{ github.server_url }}/${{ github.repository }}/releases/tag/$GITHUB_REF_NAME"
+            if [ "$PUBLISH" != true ]; then echo "- Stores: not submitted (publish unticked)"; else
+              [ "$HAS_AMO" = true ] && echo "- AMO: submitted for review" || echo "- AMO: skipped (AMO_JWT_ISSUER / AMO_JWT_SECRET not set)"
+              [ "$HAS_CWS" = true ] && echo "- Chrome Web Store: submitted for review" || echo "- Chrome Web Store: skipped (CWS_SERVICE_ACCOUNT_JSON secret, CWS_PUBLISHER_ID / CWS_EXTENSION_ID variables not set)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
