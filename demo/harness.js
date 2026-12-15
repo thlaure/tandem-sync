@@ -1,9 +1,9 @@
-// Demo harness: runs built extension pages (dist/) in a normal web page by faking the
+// Demo harness: runs built extension pages (dist/chrome/) in a normal web page by faking the
 // part of the `chrome.*` API they use, with sample data. Not shipped; demos/screenshots only.
-const manifest = await fetch('../dist/manifest.json').then((r) => r.json());
+const manifest = await fetch('../dist/chrome/manifest.json').then((r) => r.json());
 // ?lang=fr shows the French UI.
 const lang = new URLSearchParams(location.search).get('lang') ?? 'en';
-const messages = await fetch(`../dist/_locales/${lang}/messages.json`).then((r) => r.json());
+const messages = await fetch(`../dist/chrome/_locales/${lang}/messages.json`).then((r) => r.json());
 
 const now = Date.now();
 const store = {
@@ -140,4 +140,4 @@ globalThis.chrome = {
 window.close = () => {};
 
 const page = document.documentElement.dataset.page;
-await import(`../dist/${page}/${page}.js`);
+await import(`../dist/chrome/${page}/${page}.js`);

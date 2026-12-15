@@ -2,18 +2,21 @@
 
 Everything needed to submit v1.0.0 to the Chrome Web Store (CWS) and addons.mozilla.org (AMO).
 Assets: `store/screenshots/*.png` (1280×800), `store/promo-tile-440x280.png`, `src/icons/icon-128.png`.
-Screenshots are regenerated from the demo with `store/shot.html` (see the comment at its top).
+Re-render them with `npm run assets` (see `scripts/render-assets.mjs`).
 
 ## Build the packages
 
+From the `v1.0.0` tag, with Node 26 (`.nvmrc`):
+
 ```sh
 npm ci
-npm run check          # typecheck, tests, build, web-ext lint
-npm run package        # artifacts/tandem_sync-1.0.0.zip  → upload to CWS and AMO
-npm run package:source # artifacts/tandem-sync-source-1.0.0.zip → AMO "source code" upload
+npm run check          # typecheck, ESLint, tests, build, web-ext lint: no error, no warning
+npm run package        # artifacts/tandem-sync-chrome-1.0.0.zip  → Chrome Web Store
+                       # artifacts/tandem-sync-firefox-1.0.0.zip → addons.mozilla.org
+npm run package:source # artifacts/tandem-sync-source-1.0.0.zip  → AMO "source code" upload
 ```
 
-The same zip goes to both stores (one MV3 manifest with `background.service_worker` for Chrome and `background.scripts` for Firefox).
+Each store gets its own zip: same code, one manifest per browser (`scripts/manifest.mjs`). Chrome's has the service worker and no Firefox keys; Firefox's has background scripts and the `gecko` settings. Rebuilding from the source zip gives byte-identical files (checked for 1.0.0).
 
 ---
 
@@ -93,22 +96,25 @@ Show the user the open tabs and installed extensions of their other browsers (Ch
 
 ## AMO — submission form
 
-- **Firefox data consent** (manifest, Firefox 140+): `required: ["browsingActivity"]` (tab URLs leave the browser, encrypted, for the user's gist), `optional: ["technicalAndInteraction"]` (extension list, requested together with the `management` permission when the user enables it).
+- **Package:** `artifacts/tandem-sync-firefox-1.0.0.zip`.
+- **Compatibility:** Firefox for desktop only. Untick *Firefox for Android*: the extension relies on the `windows` API, which Android does not have.
+- **Firefox data consent** (manifest, Firefox 142+): `required: ["browsingActivity"]` (tab URLs leave the browser, encrypted, for the user's gist), `optional: ["technicalAndInteraction"]` (extension list, requested together with the `management` permission when the user enables it).
 - **Source code:** required, because the package is bundled and minified with esbuild. Upload `artifacts/tandem-sync-source-1.0.0.zip`.
 - **Notes to reviewer:**
 
-  > Build: Node 22+, then `npm ci && npm run build`. Output in `dist/` is identical to the submitted package (esbuild, bundle + minify, see `scripts/build.mjs`). No remote code, no analytics. The only network requests go to api.github.com with the user's own token, to a private gist in the user's account; content is AES-256-GCM encrypted client-side (`src/lib/crypto.ts`). To test: create a GitHub token with the `gist` scope at https://github.com/settings/tokens/new?scopes=gist, open the extension settings, paste it with any passphrase (10+ chars), then click the toolbar icon. A second Firefox profile connected with the same token and passphrase shows up as another device.
+  > Build: Node 26, then `npm ci && npm run build`. Output in `dist/firefox/` is identical to the submitted package (esbuild, bundle + minify, see `scripts/build.mjs`). No remote code, no analytics. The only network requests go to api.github.com with the user's own token, to a private gist in the user's account; content is AES-256-GCM encrypted client-side (`src/lib/crypto.ts`). To test: create a GitHub token with the `gist` scope at https://github.com/settings/tokens/new?scopes=gist, open the extension settings, paste it with any passphrase (10+ chars), then click the toolbar icon. A second Firefox profile connected with the same token and passphrase shows up as another device.
 
-- **License:** MIT (or your choice; add a `LICENSE` file first).
+- **License:** MIT (`LICENSE`).
 
 ---
 
 ## Checklist before submitting
 
-- [ ] **Public privacy policy URL.** The repository is private. Either make it public (then use `https://github.com/<user>/tandem-sync/blob/main/PRIVACY.md`), or publish `PRIVACY.md` elsewhere (public gist, GitHub Pages).
-- [ ] Add a `LICENSE` file.
-- [ ] Test the built zip by hand in real Chrome (*Load unpacked*) and Firefox 140+ (*Load Temporary Add-on*): connect two browsers, open a remote tab and window, enable extensions (Firefox shows the data-collection consent), export/import.
-- [ ] Merge `dev` into `main`, tag `v1.0.0`, then `npm run package` and `npm run package:source` from the tag.
-- [ ] CWS: one-time developer registration fee (US$5), upload zip, fill listing (EN + FR), privacy tab, screenshots, promo tile. Review usually takes a few days.
-- [ ] AMO: upload zip, choose "On this site", upload source zip, reviewer notes, listing (EN + FR), screenshots.
+- [x] Public privacy policy URL: https://github.com/thlaure/tandem-sync/blob/main/PRIVACY.md
+- [x] `LICENSE` (MIT).
+- [x] Automated checks on the built packages: Chrome for Testing and Firefox (`npm run smoke`, run by CI on every push), 0 lint warnings, reproducible source build.
+- [ ] Test by hand with two real browsers: connect both with the same token and passphrase, open a remote tab and a whole window, enable extensions (Firefox shows the data-collection consent), export/import.
+- [ ] Tag `v1.0.0` on `main`, then `npm run package` and `npm run package:source` from the tag.
+- [ ] CWS: one-time developer registration fee (US$5), upload `tandem-sync-chrome-1.0.0.zip`, fill the listing (EN + FR), privacy tab, screenshots, promo tile. Review usually takes a few days.
+- [ ] AMO: upload `tandem-sync-firefox-1.0.0.zip`, choose "On this site", desktop only, upload the source zip, reviewer notes, listing (EN + FR), screenshots.
 - [ ] After approval: put the store links in README.
