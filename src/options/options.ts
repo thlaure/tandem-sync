@@ -1,7 +1,8 @@
 import { api, detectBrowser } from '../lib/browser';
 import { parsePatterns } from '../lib/exclusions';
 import { defaultDeviceName } from '../lib/format';
-import { getSettings, MSG_SYNC_NOW, setLocal } from '../lib/store';
+import { getSettings, MSG_SYNC_NOW, updateSettings, type Theme } from '../lib/store';
+import { applyTheme, initTheme } from '../lib/theme';
 import './sync-setup';
 
 const MANAGEMENT: chrome.permissions.Permissions = { permissions: ['management'] };
@@ -10,6 +11,9 @@ const form = document.getElementById('settings') as HTMLFormElement;
 const deviceName = document.getElementById('device-name') as HTMLInputElement;
 const exclusions = document.getElementById('exclusions') as HTMLTextAreaElement;
 const includeExtensions = document.getElementById('include-extensions') as HTMLInputElement;
+const theme = document.getElementById('theme') as HTMLSelectElement;
+
+initTheme();
 const status = document.getElementById('status') as HTMLElement;
 
 function showStatus(text: string): void {
@@ -28,6 +32,7 @@ async function load(): Promise<void> {
   deviceName.value = settings.deviceName;
   deviceName.placeholder = defaultDeviceName(detectBrowser(), platform.os);
   exclusions.value = settings.exclusions.join('\n');
+  theme.value = settings.theme;
   includeExtensions.checked = granted;
 }
 
@@ -42,10 +47,17 @@ includeExtensions.addEventListener('change', () => {
   });
 });
 
+// Theme applies instantly, no Save needed.
+theme.addEventListener('change', () => {
+  const value = theme.value as Theme;
+  applyTheme(value);
+  void updateSettings({ theme: value });
+});
+
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   void (async () => {
-    await setLocal({ settings: { deviceName: deviceName.value.trim(), exclusions: parsePatterns(exclusions.value) } });
+    await updateSettings({ deviceName: deviceName.value.trim(), exclusions: parsePatterns(exclusions.value) });
     await api.runtime.sendMessage({ type: MSG_SYNC_NOW }).catch(() => undefined);
     showStatus('Saved.');
   })();

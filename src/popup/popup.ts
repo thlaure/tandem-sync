@@ -4,6 +4,9 @@ import { isStale } from '../lib/open';
 import { countTabs, type Snapshot, type TabSnap } from '../lib/snapshot';
 import { getLocal, MSG_OPEN_WINDOW, MSG_REMOVE_DEVICE, MSG_SYNC_NOW, type LocalState, type Message } from '../lib/store';
 import { focusTab, openTab } from '../background/open';
+import { initTheme } from '../lib/theme';
+
+initTheme();
 import type { RemoteDevice } from '../lib/sync';
 
 const content = document.getElementById('content') as HTMLElement;

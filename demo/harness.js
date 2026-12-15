@@ -4,7 +4,7 @@ const manifest = await fetch('../dist/manifest.json').then((r) => r.json());
 
 const now = Date.now();
 const store = {
-  settings: { deviceName: '', exclusions: ['*.bank.com'] },
+  settings: { deviceName: '', exclusions: ['*.bank.com'], theme: new URLSearchParams(location.search).get('theme') ?? 'system' },
   snapshot: {
     schema: 1,
     deviceId: 'demo-device',

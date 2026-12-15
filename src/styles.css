@@ -29,8 +29,29 @@
   font: 12px/1.5 var(--mono);
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* Tokyo Night Day */
+  --bg: #e1e2e7;
+  --bg-dark: #d0d5e3;
+  --bg-hl: #c4c8da;
+  --sel: #b7c1e3;
+  --fg: #3760bf;
+  --fg-dim: #4c5a8a;
+  --muted: #848cb5;
+  --border: #a8aecb;
+  --blue: #2e7de9;
+  --cyan: #007197;
+  --magenta: #9854f1;
+  --green: #587539;
+  --yellow: #8c6c3e;
+  --orange: #b15c00;
+  --red: #f52a65;
+  --on-accent: #e1e2e7;
+}
+
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme="dark"]) {
     color-scheme: light;
     /* Tokyo Night Day */
     --bg: #e1e2e7;
@@ -148,6 +169,7 @@ button.danger:hover {
 input[type="search"],
 input[type="text"],
 input[type="password"],
+select,
 textarea {
   width: 100%;
   font: inherit;
@@ -426,6 +448,7 @@ li.disabled .tab-title {
 }
 .options input[type="text"],
 .options input[type="password"],
+.options select,
 .options textarea {
   background: var(--bg);
 }

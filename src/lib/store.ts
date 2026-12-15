@@ -3,14 +3,22 @@ import { api } from './browser';
 import type { Snapshot } from './snapshot';
 import type { RemoteDevice } from './sync';
 
+export type Theme = 'system' | 'dark' | 'light';
+
 export interface Settings {
   /** Empty = use the default name ("Chrome on macOS"). */
   deviceName: string;
   /** Exclusion patterns, see lib/exclusions.ts. */
   exclusions: string[];
+  theme: Theme;
 }
 
-export const DEFAULT_SETTINGS: Settings = { deviceName: '', exclusions: [] };
+export const DEFAULT_SETTINGS: Settings = { deviceName: '', exclusions: [], theme: 'system' };
+
+/** Merge a partial change into the stored settings (never drop fields owned by other controls). */
+export async function updateSettings(change: Partial<Settings>): Promise<void> {
+  await setLocal({ settings: { ...(await getSettings()), ...change } });
+}
 
 /** Connection to the remote store. Secrets live only in storage.local, never in storage.sync. */
 export interface SyncConfig {
