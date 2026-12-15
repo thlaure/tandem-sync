@@ -8,7 +8,32 @@
   </head>
   <body class="options">
     <h1>Tandem Sync — Settings</h1>
-    <p class="muted">Sync setup comes in milestone M2.</p>
+
+    <form id="settings">
+      <label for="device-name">Device name</label>
+      <input id="device-name" type="text" maxlength="60" />
+      <p class="hint">Shown on your other devices. Leave empty for the default.</p>
+
+      <label for="exclusions">Never sync these sites</label>
+      <textarea id="exclusions" rows="6" spellcheck="false" placeholder="*.bank.com&#10;https://mail.google.com/*"></textarea>
+      <p class="hint">
+        One pattern per line, <code>*</code> = anything. Without <code>://</code> the pattern matches the site's domain.
+        Browser pages (settings, new tab, local files) and private windows are never synced.
+      </p>
+
+      <label class="checkbox">
+        <input id="include-extensions" type="checkbox" />
+        Include my installed extensions
+      </label>
+      <p class="hint">Asks for permission to read your list of extensions (names and versions only).</p>
+
+      <div class="row">
+        <button type="submit" class="primary">Save</button>
+        <span id="status" class="muted" role="status"></span>
+      </div>
+    </form>
+
+    <p class="hint">Sync with your other devices (backend, passphrase) comes in milestone M2.</p>
     <script type="module" src="options.js"></script>
   </body>
 </html>

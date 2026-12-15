@@ -77,3 +77,52 @@ button {
   padding: 2px 8px;
   cursor: pointer;
 }
+
+/* --- M1: popup content ------------------------------------------------------------- */
+.popup .actions { display: flex; gap: 4px; }
+.popup .search { padding: 8px 12px 0; }
+.popup main { max-height: 420px; overflow-y: auto; padding-top: 8px; }
+
+input[type="search"],
+input[type="text"],
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+.device h2 { font-size: 13px; margin: 0; }
+.device p { margin: 2px 0 8px; font-size: 12px; }
+
+details { margin: 4px 0; }
+summary { cursor: pointer; font-weight: 600; padding: 2px 0; }
+
+ul.tabs { list-style: none; margin: 2px 0 6px; padding: 0; }
+ul.tabs li {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+ul.tabs li:hover { background: color-mix(in srgb, var(--fg) 8%, transparent); }
+.tab-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.host { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.pin { font-size: 10px; }
+li.disabled .tab-title { color: var(--muted); text-decoration: line-through; }
+.extensions-off { font-size: 12px; margin-top: 12px; }
+a { color: #2563eb; }
+
+/* --- M1: options form ---------------------------------------------------------------- */
+#settings label { display: block; font-weight: 600; margin-top: 16px; margin-bottom: 4px; }
+#settings label.checkbox { font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.row { display: flex; gap: 12px; align-items: center; margin-top: 20px; }
+button.primary { background: #2563eb; border-color: #2563eb; color: #fff; padding: 5px 16px; }
+button:disabled { opacity: 0.5; cursor: default; }
+code { font-size: 12px; }

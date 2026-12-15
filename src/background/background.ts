@@ -1,12 +1,94 @@
-import { api, detectBrowser } from '../lib/browser';
+/**
+ * Background: service worker on Chrome, event page on Firefox.
+ *
+ * Keeps this device's snapshot in storage.local up to date:
+ * - tab/window/extension/settings events → debounced (10 s) re-snapshot;
+ * - periodic alarm (15 min) as a safety net for missed events;
+ * - "dirty" flag in storage.session so a pending snapshot survives the worker being killed.
+ * All listeners are registered synchronously at top level so the browser can wake us.
+ */
+import { api } from '../lib/browser';
+import { createDebouncer } from '../lib/debounce';
+import { MSG_SNAPSHOT_NOW } from '../lib/store';
+import { collectAndStore, type CollectResult } from './collect';
 
-// Runs as a service worker on Chrome and as an event page on Firefox.
-// Listeners must be registered synchronously at top level so the browser can wake us up.
+const DEBOUNCE_MS = 10_000;
+const ALARM = 'tandem/periodic-snapshot';
+const ALARM_PERIOD_MIN = 15;
 
-api.runtime.onInstalled.addListener((details) => {
-  console.info(`[tandem] installed (${details.reason}) on ${detectBrowser()}`);
+let running: Promise<CollectResult> | undefined;
+
+/** Run a snapshot; concurrent callers share the in-flight run. */
+function snapshotNow(): Promise<CollectResult> {
+  running ??= collectAndStore()
+    .then(async (result) => {
+      await api.storage.session.set({ dirty: false });
+      return result;
+    })
+    .finally(() => {
+      running = undefined;
+    });
+  return running;
+}
+
+const debouncer = createDebouncer(() => {
+  snapshotNow().catch((err) => console.error('[tandem] snapshot failed', err));
+}, DEBOUNCE_MS);
+
+function markDirty(): void {
+  void api.storage.session.set({ dirty: true });
+  debouncer.trigger();
+}
+
+// --- Tab & window events -----------------------------------------------------------------
+api.tabs.onCreated.addListener(markDirty);
+api.tabs.onRemoved.addListener(markDirty);
+api.tabs.onMoved.addListener(markDirty);
+api.tabs.onAttached.addListener(markDirty);
+api.tabs.onDetached.addListener(markDirty);
+api.tabs.onUpdated.addListener((_tabId, change) => {
+  // Ignore loading/status/favicon/audible noise.
+  if (change.url !== undefined || change.title !== undefined || change.pinned !== undefined) markDirty();
+});
+api.windows.onCreated.addListener(markDirty);
+api.windows.onRemoved.addListener(markDirty);
+
+// --- Extensions (only present once the optional `management` permission is granted) ------
+if (api.management) {
+  api.management.onInstalled.addListener(markDirty);
+  api.management.onUninstalled.addListener(markDirty);
+  api.management.onEnabled.addListener(markDirty);
+  api.management.onDisabled.addListener(markDirty);
+}
+api.permissions.onAdded.addListener(markDirty);
+api.permissions.onRemoved.addListener(markDirty);
+
+// --- Settings changes ------------------------------------------------------------------
+api.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && 'settings' in changes) debouncer.trigger();
 });
 
-api.runtime.onStartup.addListener(() => {
-  console.info('[tandem] browser startup');
+// --- Lifecycle & periodic safety net -----------------------------------------------------
+api.runtime.onInstalled.addListener(() => void snapshotNow());
+api.runtime.onStartup.addListener(() => void snapshotNow());
+api.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === ALARM) void snapshotNow();
+});
+void api.alarms.get(ALARM).then((existing) => {
+  if (!existing) void api.alarms.create(ALARM, { periodInMinutes: ALARM_PERIOD_MIN });
+});
+
+// --- Messages from popup / options -----------------------------------------------------
+api.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+  if ((message as { type?: string } | null)?.type !== MSG_SNAPSHOT_NOW) return undefined;
+  snapshotNow().then(
+    (result) => sendResponse({ ok: true, changed: result.changed }),
+    (err: unknown) => sendResponse({ ok: false, error: String(err) }),
+  );
+  return true; // keep the channel open for the async response
+});
+
+// Worker restarted while a debounced snapshot was pending → resume it.
+void api.storage.session.get('dirty').then(({ dirty }) => {
+  if (dirty) debouncer.trigger();
 });

@@ -9,10 +9,16 @@
   <body class="popup">
     <header>
       <h1>Tandem Sync</h1>
-      <button id="open-options" type="button" title="Settings" aria-label="Settings">⚙</button>
+      <div class="actions">
+        <button id="refresh" type="button" title="Refresh now" aria-label="Refresh now">⟳</button>
+        <button id="open-options" type="button" title="Settings" aria-label="Settings">⚙</button>
+      </div>
     </header>
-    <main>
-      <p class="muted">No devices yet. Sync is not configured.</p>
+    <div class="search">
+      <input id="filter" type="search" placeholder="Filter tabs…" aria-label="Filter tabs" autocomplete="off" />
+    </div>
+    <main id="content" aria-live="polite">
+      <p class="muted">Loading…</p>
     </main>
     <footer class="muted" id="version"></footer>
     <script type="module" src="popup.js"></script>

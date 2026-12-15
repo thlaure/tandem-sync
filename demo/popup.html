@@ -3,20 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
-    <title>Tandem Sync — popup (demo)</title>
+    <title>Tandem Sync</title>
     <link rel="stylesheet" href="../dist/styles.css" />
-    <style>
-      html { background: #888; }
-      body.popup { margin: 24px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); border-radius: 8px; overflow: hidden; }
-    </style>
+      <style>html { background: #888; } body.popup { margin: 24px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); border-radius: 8px; overflow: hidden; }</style>
   </head>
   <body class="popup">
     <header>
       <h1>Tandem Sync</h1>
-      <button id="open-options" type="button" title="Settings" aria-label="Settings">⚙</button>
+      <div class="actions">
+        <button id="refresh" type="button" title="Refresh now" aria-label="Refresh now">⟳</button>
+        <button id="open-options" type="button" title="Settings" aria-label="Settings">⚙</button>
+      </div>
     </header>
-    <main>
-      <p class="muted">No devices yet. Sync is not configured.</p>
+    <div class="search">
+      <input id="filter" type="search" placeholder="Filter tabs…" aria-label="Filter tabs" autocomplete="off" />
+    </div>
+    <main id="content" aria-live="polite">
+      <p class="muted">Loading…</p>
     </main>
     <footer class="muted" id="version"></footer>
     <script type="module" src="harness.js"></script>
