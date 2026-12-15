@@ -15,8 +15,8 @@ for page in ("popup", "options"):
     if page == "popup":
         src = src.replace(
             "</head>",
-            "  <style>html { background: #888; } body.popup { margin: 24px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);"
-            " border-radius: 8px; overflow: hidden; }</style>\n  </head>",
+            "  <style>html { background: #0d0e14; } body.popup { margin: 24px; box-shadow: 0 0 0 1px #414868, 0 8px 24px rgb(0 0 0 / 0.5);"
+            " overflow: hidden; }</style>\n  </head>",
         )
     else:
         src = src.replace("  </body>", '    <p><a href="popup.html">← back to popup (demo)</a></p>\n  </body>')

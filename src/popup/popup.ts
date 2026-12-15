@@ -39,7 +39,7 @@ function matches(tab: TabSnap, query: string): boolean {
 
 function renderTab(tab: TabSnap): HTMLLIElement {
   const li = el('li', { className: 'tab', title: tab.url });
-  if (tab.pinned) li.append(el('span', { className: 'pin', text: '📌', title: 'Pinned' }));
+  if (tab.pinned) li.append(el('span', { className: 'pin', text: '▲', title: 'Pinned' }));
   li.append(el('span', { className: 'tab-title', text: tab.title }), el('span', { className: 'host', text: shortHost(tab.url) }));
   return li;
 }
@@ -48,13 +48,18 @@ function renderSnapshot(snapshot: Snapshot, query: string, own: boolean): Node[]
   const nodes: Node[] = [];
   const keyPrefix = own ? 'own' : snapshot.deviceId;
 
-  const meta = `${browserLabel(snapshot.browser)} · ${countTabs(snapshot)} tabs · ${own ? 'changed' : 'updated'} ${timeAgo(snapshot.updatedAt)}`;
+  const meta = ` · ${countTabs(snapshot)} tabs · ${own ? 'changed' : 'updated'} ${timeAgo(snapshot.updatedAt)}`;
   nodes.push(
     el(
       'section',
       { className: own ? 'device' : 'device remote' },
       el('h2', { text: own ? `${snapshot.deviceName} (this device)` : snapshot.deviceName }),
-      el('p', { className: 'muted', text: meta }),
+      el(
+        'p',
+        { className: 'muted' },
+        el('span', { className: `browser-${snapshot.browser}`, text: browserLabel(snapshot.browser) }),
+        document.createTextNode(meta),
+      ),
     ),
   );
 
@@ -142,9 +147,29 @@ function render(): void {
   content.replaceChildren(...nodes);
 }
 
+/** Bottom status bar: sync state at a glance. */
+function renderStatus(): void {
+  const target = document.getElementById('sync-state');
+  if (!target) return;
+  const status = state.syncStatus;
+  let text = '○ sync off';
+  let cls = 'status-off';
+  if (state.sync && status?.lastError) {
+    text = '● sync error';
+    cls = 'status-err';
+  } else if (state.sync) {
+    const last = status?.lastPullAt ?? status?.lastPushAt;
+    text = `● synced${last ? ` ${timeAgo(last)}` : ''}`;
+    cls = 'status-ok';
+  }
+  target.textContent = text;
+  target.className = cls;
+}
+
 async function load(): Promise<void> {
   state = await getLocal('snapshot', 'remoteDevices', 'sync', 'syncStatus');
   render();
+  renderStatus();
 }
 
 async function refresh(): Promise<void> {

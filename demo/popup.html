@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark" />
     <title>Tandem Sync</title>
     <link rel="stylesheet" href="../dist/styles.css" />
-    <style>html { background: #888; } body.popup { margin: 24px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.3); border-radius: 8px; overflow: hidden; }</style>
+    <style>html { background: #0d0e14; } body.popup { margin: 24px; box-shadow: 0 0 0 1px #414868, 0 8px 24px rgb(0 0 0 / 0.5); overflow: hidden; }</style>
   </head>
   <body class="popup">
     <header>
@@ -21,7 +21,7 @@
     <main id="content" aria-live="polite">
       <p class="muted">Loading…</p>
     </main>
-    <footer class="muted" id="version"></footer>
+    <footer><span id="sync-state"></span><span id="version"></span></footer>
     <script type="module" src="harness.js"></script>
   </body>
 </html>
