@@ -9,6 +9,8 @@
   <img alt="Firefox 142+" src="https://img.shields.io/badge/firefox-142%2B-ff9e64?style=flat-square&labelColor=1a1b26" />
   <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-v3-bb9af7?style=flat-square&labelColor=1a1b26" />
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/thlaure/tandem-sync?style=flat-square&labelColor=1a1b26&color=7dcfff" /></a>
+  <a href="https://ko-fi.com/thomaslaure"><img alt="Support Thomas Laure on Ko-fi" src="https://img.shields.io/badge/Ko--fi-%40thomaslaure-7dcfff?style=flat-square&logo=kofi&labelColor=1a1b26" /></a>
+  <a href="https://github.com/sponsors/thlaure"><img alt="Sponsor Thomas Laure on GitHub" src="https://img.shields.io/badge/Sponsor-%40thlaure-f7768e?style=flat-square&logo=githubsponsors&labelColor=1a1b26" /></a>
 </p>
 
 <p align="center">
@@ -122,7 +124,7 @@ The passphrase and derived key stay on the device.
 
 ## ❯ Privacy & security
 
-- Nothing is sent anywhere except **your own gist**, through `api.github.com`, with **your token**. There is no Tandem Sync server.
+- Sync data goes only to **your own Gist**, through `api.github.com`, with **your token**. There is no Tandem Sync server.
 - Private windows, browser pages and sites you exclude (`*.bank.com`) are never part of a snapshot.
 - Optional permissions are requested only when needed: `management` (extension list), `bookmarks` (bookmarks) and `api.github.com` (sync).
 - Full policy: [PRIVACY.md](PRIVACY.md). Found a vulnerability? See [SECURITY.md](SECURITY.md).
@@ -177,6 +179,13 @@ docs/                  README banner and social preview (docs/banner.html)
 </details>
 
 See the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
+
+## ❯ Support development
+
+If Tandem Sync helps you pick up where you left off across browsers, you can
+[sponsor Thomas Laure on GitHub](https://github.com/sponsors/thlaure) or
+[buy him a coffee on Ko-fi](https://ko-fi.com/thomaslaure).
+Your support helps cover maintenance and testing across Chrome and Firefox.
 
 ## ❯ License
 
