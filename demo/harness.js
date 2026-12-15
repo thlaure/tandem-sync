@@ -65,6 +65,28 @@ if (syncMode !== 'off') {
           { id: 'addon@darkreader.org', name: 'Dark Reader', version: '4.9.99', enabled: true },
           { id: '@react-devtools', name: 'React Developer Tools', version: '6.1.5', enabled: true },
         ],
+        bookmarks: {
+          count: 9,
+          roots: [
+            { kind: 'toolbar', children: [
+              { title: 'GitHub', url: 'https://github.com/' },
+              { title: 'Omarchy manual', url: 'https://learn.omacom.io/2/the-omarchy-manual' },
+              { title: 'Dev', children: [
+                { title: 'MDN Web Docs', url: 'https://developer.mozilla.org/' },
+                { title: 'Can I use', url: 'https://caniuse.com/' },
+                { title: 'Extension Workshop', url: 'https://extensionworkshop.com/' },
+              ] },
+            ] },
+            { kind: 'menu', children: [
+              { title: 'Recettes', children: [
+                { title: 'Gratin dauphinois', url: 'https://www.marmiton.org/recettes/gratin' },
+                { title: 'Tarte tatin', url: 'https://www.marmiton.org/recettes/tatin' },
+              ] },
+              { title: 'Wikipedia', url: 'https://fr.wikipedia.org/' },
+            ] },
+            { kind: 'other', children: [{ title: 'Hacker News', url: 'https://news.ycombinator.com/' }] },
+          ],
+        },
       },
     },
     {
@@ -82,7 +104,12 @@ if (syncMode !== 'off') {
     { deviceId: 'c3d4e5f6-0000', ok: false, error: 'Cannot decrypt (different passphrase?)' },
   ];
 }
-let managementGranted = true;
+// Optional permissions, granted in the demo. ?bookmarks=off shows the bookmarks opt-in hint.
+const granted = { management: true, bookmarks: new URLSearchParams(location.search).get('bookmarks') !== 'off' };
+const permissionOf = (request) => request.permissions?.[0] ?? 'management';
+// This device shares its bookmarks too (count only is shown for the own device).
+if (granted.bookmarks) store.snapshot.bookmarks = { count: 214, roots: [] };
+const demoBookmarks = [];
 const changeListeners = [];
 // Browser actions are recorded instead of performed (inspect window.__calls).
 const calls = (globalThis.__calls = []);
@@ -130,9 +157,19 @@ globalThis.chrome = {
   tabs: { create: record('tabs.create'), update: record('tabs.update'), query: async () => [] },
   windows: { update: record('windows.update') },
   permissions: {
-    contains: async () => managementGranted,
-    request: async () => (managementGranted = true),
-    remove: async () => !(managementGranted = false),
+    contains: async (request) => granted[permissionOf(request)],
+    request: async (request) => (granted[permissionOf(request)] = true),
+    remove: async (request) => !(granted[permissionOf(request)] = false),
+  },
+  bookmarks: {
+    getTree: async () => [{ id: '0', title: '', children: [{ id: '1', title: 'Bookmarks bar', folderType: 'bookmarks-bar', children: [] }, { id: '2', title: 'Other bookmarks', folderType: 'other', children: [] }] }],
+    search: async ({ url }) => demoBookmarks.filter((b) => b.url === url),
+    create: async (node) => {
+      const created = { id: String(100 + demoBookmarks.length), ...node };
+      demoBookmarks.push(created);
+      record('bookmarks.create')(node);
+      return created;
+    },
   },
 };
 

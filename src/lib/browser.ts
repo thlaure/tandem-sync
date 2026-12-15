@@ -32,3 +32,13 @@ export function extensionsPermission(browser: BrowserFamily = detectBrowser()): 
   if (browser === 'firefox') permission.data_collection = ['technicalAndInteraction'];
   return permission;
 }
+
+/**
+ * Permission needed to include this browser's bookmarks in the snapshot (and to copy a remote
+ * bookmark here): `bookmarks`, plus on Firefox the optional `bookmarksInfo` data-collection consent.
+ */
+export function bookmarksPermission(browser: BrowserFamily = detectBrowser()): chrome.permissions.Permissions {
+  const permission: chrome.permissions.Permissions & { data_collection?: string[] } = { permissions: ['bookmarks'] };
+  if (browser === 'firefox') permission.data_collection = ['bookmarksInfo'];
+  return permission;
+}

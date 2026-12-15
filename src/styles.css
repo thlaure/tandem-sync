@@ -571,7 +571,11 @@ summary:focus-within button.inline,
   font-size: 11px;
   color: var(--green);
 }
+li.ext-missing {
+  flex-wrap: wrap;
+}
 li.ext-missing .row-actions {
+  margin-left: auto;
   display: flex;
   gap: 4px;
   align-items: center;
@@ -663,4 +667,46 @@ button.primary.done:disabled {
   border-color: var(--green);
   color: var(--bg);
   opacity: 1;
+}
+
+/* Bookmarks of other devices: nested folders inside the tab-list style */
+.bookmark-roots {
+  margin-left: 4px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+ul.tabs li.folder {
+  display: block;
+  padding: 0;
+}
+ul.tabs li.folder:hover {
+  background: none;
+  box-shadow: none;
+}
+ul.tabs li.folder > details > summary {
+  font-weight: 400;
+  color: var(--fg);
+}
+/* "+ add here" replaces the host on hover, so hidden buttons take no room from the titles */
+button.bm-copy {
+  display: none;
+  margin-left: 6px;
+}
+li.bookmark:hover button.bm-copy,
+li.bookmark:focus-within button.bm-copy,
+li.bookmark button.bm-copy:disabled,
+summary:hover button.bm-copy,
+summary:focus-within button.bm-copy,
+summary button.bm-copy:disabled {
+  display: inline-block;
+  opacity: 1;
+}
+button.bm-copy:disabled {
+  color: var(--green);
+  border-color: transparent;
+}
+li.bookmark:hover .host,
+li.bookmark:focus-within .host,
+li.bookmark:has(button.bm-copy:disabled) .host {
+  display: none;
 }

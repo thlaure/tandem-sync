@@ -7,7 +7,7 @@ import { fromBase64 } from '../lib/encoding';
 import { GistRemote } from '../lib/remote/gist';
 import { RemoteError, type Remote } from '../lib/remote/types';
 import type { Snapshot } from '../lib/snapshot';
-import { decodeDevices, deviceFile, encodeSnapshot, META_FILE } from '../lib/sync';
+import { decodeDevices, deviceFile, encodeSnapshotWithinLimit, META_FILE } from '../lib/sync';
 import { getLocal, setLocal, type SyncConfig, type SyncStatus } from '../lib/store';
 import { t } from '../lib/i18n';
 
@@ -26,7 +26,7 @@ export function retryDelayMinutes(attempt: number): number | null {
 async function push(remote: Remote, key: Uint8Array<ArrayBuffer>, snapshot: Snapshot, hash: string): Promise<void> {
   const { lastPushedHash } = await getLocal('lastPushedHash');
   if (hash === lastPushedHash) return;
-  await remote.putFile(deviceFile(snapshot.deviceId), await encodeSnapshot(key, snapshot));
+  await remote.putFile(deviceFile(snapshot.deviceId), await encodeSnapshotWithinLimit(key, snapshot));
   await setLocal({ lastPushedHash: hash });
 }
 

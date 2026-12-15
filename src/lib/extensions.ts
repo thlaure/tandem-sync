@@ -4,9 +4,10 @@
  *
  * Matching an extension across devices:
  *  1. same browser family → exact id;
- *  2. otherwise → normalised name (see `matchKey`), because ids differ between stores;
+ *  2. known store pair → corresponding installed id; otherwise → normalised name (see `matchKey`), because ids differ between stores;
  *  3. the user can link a remote extension to a local one, or ignore it, when 1–2 get it wrong.
  */
+import { storePair } from './storePairs';
 import type { BrowserFamily } from './browser';
 import type { ExtensionSnap, Snapshot } from './snapshot';
 
@@ -36,7 +37,7 @@ export interface MissingExtension {
   sources: ExtensionSource[];
   /** Where to install it on this browser: the exact store page, or a store search by name. */
   installUrl: string;
-  /** `true` when installUrl is an exact store page (same browser family), `false` for a search. */
+  /** `true` when installUrl is an exact store page (same family or a known pair), `false` for a search. */
   exact: boolean;
 }
 
@@ -102,28 +103,37 @@ export function diffExtensions(
   prefs: ExtensionPrefs = EMPTY_PREFS,
 ): ExtensionsDiff {
   const localIds = new Set(local.extensions.map((e) => e.id));
-  const localKeys = new Set(local.extensions.map((e) => matchKey(e.name)));
+  const byKey = new Map<string, string[]>();
+  for (const mine of local.extensions) {
+    const key = matchKey(mine.name);
+    const ids = byKey.get(key) ?? [];
+    ids.push(mine.id);
+    byKey.set(key, ids);
+  }
   const ignored = new Set(prefs.ignored);
-
-  const isHere = (browser: BrowserFamily, ext: ExtensionSnap): boolean => {
-    const linked = prefs.links[sourceKey(browser, ext.id)];
-    if (linked !== undefined && localIds.has(linked)) return true;
-    if (browser === local.browser && localIds.has(ext.id)) return true;
-    return localKeys.has(matchKey(ext.name));
-  };
-
-  // Group missing copies by match key, so one extension on 3 devices is listed once.
-  const groups = new Map<string, ExtensionSource[]>();
-  // Local extensions seen elsewhere (by id, name or link), to compute "only here".
   const seenElsewhere = new Set<string>();
+  const groups = new Map<string, ExtensionSource[]>();
 
   for (const snapshot of remotes) {
     for (const ext of snapshot.extensions ?? []) {
-      if (isHere(snapshot.browser, ext)) {
-        markSeen(local, snapshot.browser, ext, prefs, seenElsewhere);
+      const pair = storePair(snapshot.browser, ext.id);
+      const linked = prefs.links[sourceKey(snapshot.browser, ext.id)];
+      const target = pair && local.browser !== 'other' ? pair[local.browser] : ext.id;
+      if (linked && localIds.has(linked)) {
+        seenElsewhere.add(linked);
         continue;
       }
-      const key = matchKey(ext.name);
+      if ((pair || snapshot.browser === local.browser) && localIds.has(target)) {
+        seenElsewhere.add(target);
+        continue;
+      }
+      const nameKey = matchKey(ext.name);
+      if (!pair || local.browser === 'other') {
+        const matches = byKey.get(nameKey) ?? [];
+        for (const id of matches) seenElsewhere.add(id);
+        if (matches.length) continue;
+      }
+      const key = pair ? `pair:${pair.chrome}` : nameKey;
       const source = { deviceId: snapshot.deviceId, deviceName: snapshot.deviceName, browser: snapshot.browser, ext };
       const list = groups.get(key);
       if (list) list.push(source);
@@ -133,8 +143,10 @@ export function diffExtensions(
 
   const diff: ExtensionsDiff = { missing: [], ignored: [], onlyHere: [] };
   for (const [key, sources] of groups) {
-    const item = toMissing(key, sources, local.browser);
-    (ignored.has(key) ? diff.ignored : diff.missing).push(item);
+    // Keep older name-based ignores reversible after upgrading.
+    const oldKey = sources.map((s) => matchKey(s.ext.name)).find((k) => ignored.has(k));
+    const item = toMissing(oldKey ?? key, sources, local.browser);
+    (ignored.has(item.key) ? diff.ignored : diff.missing).push(item);
   }
   const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name);
   diff.missing.sort(byName);
@@ -143,24 +155,14 @@ export function diffExtensions(
   return diff;
 }
 
-function markSeen(
-  local: { browser: BrowserFamily; extensions: readonly ExtensionSnap[] },
-  browser: BrowserFamily,
-  ext: ExtensionSnap,
-  prefs: ExtensionPrefs,
-  seen: Set<string>,
-): void {
-  const linked = prefs.links[sourceKey(browser, ext.id)];
-  if (linked !== undefined) seen.add(linked);
-  if (browser === local.browser) seen.add(ext.id);
-  const key = matchKey(ext.name);
-  for (const mine of local.extensions) if (matchKey(mine.name) === key) seen.add(mine.id);
-}
-
 function toMissing(key: string, sources: ExtensionSource[], here: BrowserFamily): MissingExtension {
   const sameBrowser = sources.find((s) => s.browser === here);
-  const page = sameBrowser && storePage(sameBrowser.ext.id, here);
-  const name = (sameBrowser ?? sources[0]!).ext.name;
+  const source = sameBrowser ?? sources[0]!;
+  const name = source.ext.name;
+  const pair = storePair(source.browser, source.ext.id);
+  const page = pair && here !== 'other'
+    ? storePage(here === 'firefox' ? pair.slug : pair.chrome, here)
+    : sameBrowser && storePage(sameBrowser.ext.id, here);
   return page
     ? { key, name, sources, installUrl: page, exact: true }
     : { key, name, sources, installUrl: storeSearch(name, here), exact: false };

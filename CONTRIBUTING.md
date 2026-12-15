@@ -31,6 +31,13 @@ FIREFOX_PATH="/Applications/Firefox.app/Contents/MacOS/firefox" npm run smoke --
 - No new runtime dependencies, no remote code, no analytics.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`…).
 
+## Changelog
+
+For user-visible changes, add a short entry under **Unreleased** in [CHANGELOG.md](CHANGELOG.md)
+in the same pull request. Describe what users can do, any new permissions, and any action
+needed after upgrading. Group entries under Added, Changed, Deprecated, Removed, Fixed, or
+Security. Omit empty groups and internal-only changes.
+
 ## Style
 
 TypeScript strict, small functions, comments explaining *why*. UI follows the Tokyo Night palette defined at the top of `src/styles.css`.
@@ -38,8 +45,11 @@ TypeScript strict, small functions, comments explaining *why*. UI follows the To
 ## Releasing (maintainers)
 
 1. Bump `version` in `package.json` on `dev` (the build copies it into both manifests).
-2. Merge `dev` into `main` through a pull request.
-3. Tag `main` with that version and push the tag:
+2. Move the entries shipping in this release under `## [X.Y.Z] - YYYY-MM-DD` below **Unreleased**.
+   Keep pending changes under **Unreleased**. Add a link to `compare/vPREVIOUS...vX.Y.Z`
+   and update the **Unreleased** link to `compare/vX.Y.Z...dev`. Check the date before tagging.
+3. Merge `dev` into `main` through a pull request.
+4. Tag `main` with that version and push the tag:
 
    ```sh
    git tag -a v1.2.3 -m "Tandem Sync 1.2.3" origin/main && git push origin v1.2.3

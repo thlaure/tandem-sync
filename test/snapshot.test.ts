@@ -155,3 +155,21 @@ describe('hashSnapshot', () => {
     expect(a).not.toBe(b);
   });
 });
+
+describe('buildSnapshot bookmarks', () => {
+  const tree = [{ id: '0', title: '', children: [{ id: '1', title: 'Bar', children: [{ id: '2', title: 'A', url: 'https://a.com' }] }] }];
+
+  it('omits bookmarks when the permission is not granted', () => {
+    expect(buildSnapshot(input({ bookmarks: null }))).not.toHaveProperty('bookmarks');
+    expect(buildSnapshot(input())).not.toHaveProperty('bookmarks');
+  });
+
+  it('includes them when collected, and a bookmark change changes the hash', async () => {
+    const before = buildSnapshot(input({ bookmarks: tree }));
+    expect(before.bookmarks).toEqual({ roots: [{ kind: 'toolbar', children: [{ title: 'A', url: 'https://a.com' }] }], count: 1 });
+    const renamed = structuredClone(tree);
+    renamed[0]!.children[0]!.children[0]!.title = 'A2';
+    const after = buildSnapshot(input({ bookmarks: renamed }));
+    expect(await hashSnapshot(after)).not.toBe(await hashSnapshot(before));
+  });
+});

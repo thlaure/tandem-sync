@@ -2,6 +2,7 @@
  * Snapshot model: what one device publishes about itself (SPEC §5).
  * Pure functions only — no browser API access — so everything here is unit-testable.
  */
+import { buildBookmarks, type BookmarksSnap, type RawBookmarkNode } from './bookmarks';
 import type { BrowserFamily } from './browser';
 import type { UrlFilter } from './exclusions';
 import { storePage } from './extensions';
@@ -38,6 +39,8 @@ export interface Snapshot {
   windows: WindowSnap[];
   /** `undefined` = not collected (permission not granted), as opposed to "no extensions". */
   extensions?: ExtensionSnap[];
+  /** `undefined` = not collected (permission not granted). Optional: older versions ignore it. */
+  bookmarks?: BookmarksSnap;
 }
 
 // Minimal shapes of the browser objects we read. `chrome.tabs.Tab` etc. are structurally compatible.
@@ -75,6 +78,8 @@ export interface BuildInput {
   windows: readonly RawWindow[];
   /** `null` when the `management` permission is not granted. */
   extensions: readonly RawExtension[] | null;
+  /** `bookmarks.getTree()`, or `null` when the `bookmarks` permission is not granted. */
+  bookmarks?: readonly RawBookmarkNode[] | null;
   /** Our own extension id, excluded from the list. */
   selfId: string;
   isExcluded: UrlFilter;
@@ -108,6 +113,7 @@ export function buildSnapshot(input: BuildInput): Snapshot {
       .map((ext) => toExtensionSnap(ext, input.browser))
       .sort((a, b) => a.name.localeCompare(b.name));
   }
+  if (input.bookmarks) snapshot.bookmarks = buildBookmarks(input.bookmarks, input.isExcluded);
   return snapshot;
 }
 

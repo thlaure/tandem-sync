@@ -13,7 +13,7 @@ function event() {
 }
 
 /** Minimal promise-based WebExtension API covering what background.ts touches at startup. */
-function fakeApi(management: unknown) {
+function fakeApi(management: unknown, bookmarks?: unknown) {
   const store: Record<string, unknown> = {};
   const area = () => ({
     get: vi.fn(async () => ({ ...store })),
@@ -42,8 +42,18 @@ function fakeApi(management: unknown) {
     storage: { local: area(), session: area(), onChanged: event() },
     alarms: { onAlarm: event(), get: vi.fn(async () => undefined), create: vi.fn(async () => undefined) },
     management,
+    bookmarks,
   };
 }
+
+const bookmarkEvents = (chromeOnly: boolean) => ({
+  getTree: vi.fn(async () => []),
+  onCreated: event(),
+  onRemoved: event(),
+  onChanged: event(),
+  onMoved: event(),
+  ...(chromeOnly ? { onChildrenReordered: event() } : {}),
+});
 
 const managementEvents = () => ({
   getSelf: vi.fn(),
@@ -103,5 +113,29 @@ describe('background startup', () => {
     const sendResponse = vi.fn();
     expect(listener!({ type: 'tandem/sync-now' }, { id: 'someone-else' }, sendResponse)).toBeUndefined();
     expect(sendResponse).not.toHaveBeenCalled();
+  });
+
+  it('watches bookmark changes when the permission is granted (Chrome: incl. reorder)', async () => {
+    const bookmarks = bookmarkEvents(true);
+    await startBackground(fakeApi(undefined, bookmarks));
+    expect(bookmarks.onCreated.addListener).toHaveBeenCalledOnce();
+    expect(bookmarks.onMoved.addListener).toHaveBeenCalledOnce();
+    expect(bookmarks.onChildrenReordered?.addListener).toHaveBeenCalledOnce();
+  });
+
+  it('watches bookmarks on Firefox, which has no onChildrenReordered', async () => {
+    const bookmarks = bookmarkEvents(false);
+    await expect(startBackground(fakeApi(undefined, bookmarks))).resolves.toBeUndefined();
+    expect(bookmarks.onChanged.addListener).toHaveBeenCalledOnce();
+  });
+
+  it('starts watching bookmarks once the permission is granted later, only once', async () => {
+    const api = fakeApi(undefined);
+    await startBackground(api);
+    const bookmarks = bookmarkEvents(true);
+    api.bookmarks = bookmarks;
+    for (const fn of api.permissions.onAdded.listeners) fn({ permissions: ['bookmarks'] });
+    for (const fn of api.permissions.onAdded.listeners) fn({ permissions: ['bookmarks'] });
+    expect(bookmarks.onCreated.addListener).toHaveBeenCalledOnce();
   });
 });

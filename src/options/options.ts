@@ -1,4 +1,4 @@
-import { api, detectBrowser, extensionsPermission } from '../lib/browser';
+import { api, bookmarksPermission, detectBrowser, extensionsPermission } from '../lib/browser';
 import { parsePatterns } from '../lib/exclusions';
 import { defaultDeviceName } from '../lib/format';
 import { getLocal, getSettings, MSG_SYNC_NOW, setLocal, updateSettings, type Theme } from '../lib/store';
@@ -9,11 +9,13 @@ import { makeExport, parseImport } from '../lib/backup';
 import './sync-setup';
 
 const MANAGEMENT = extensionsPermission();
+const BOOKMARKS = bookmarksPermission();
 
 const form = document.getElementById('settings') as HTMLFormElement;
 const deviceName = document.getElementById('device-name') as HTMLInputElement;
 const exclusions = document.getElementById('exclusions') as HTMLTextAreaElement;
 const includeExtensions = document.getElementById('include-extensions') as HTMLInputElement;
+const includeBookmarks = document.getElementById('include-bookmarks') as HTMLInputElement;
 const theme = document.getElementById('theme') as HTMLSelectElement;
 
 initTheme();
@@ -45,9 +47,10 @@ document.getElementById('reset-ext-prefs')?.addEventListener('click', () => {
 
 async function load(): Promise<void> {
   void renderExtPrefs();
-  const [settings, granted, platform] = await Promise.all([
+  const [settings, granted, bookmarksGranted, platform] = await Promise.all([
     getSettings(),
     api.permissions.contains(MANAGEMENT),
+    api.permissions.contains(BOOKMARKS),
     api.runtime.getPlatformInfo(),
   ]);
   deviceName.value = settings.deviceName;
@@ -55,18 +58,26 @@ async function load(): Promise<void> {
   exclusions.value = settings.exclusions.join('\n');
   theme.value = settings.theme;
   includeExtensions.checked = granted;
+  includeBookmarks.checked = bookmarksGranted;
 }
 
-// Permission requests must happen synchronously inside the user gesture (Firefox is strict),
-// so this handler calls request/remove before any other await.
-includeExtensions.addEventListener('change', () => {
-  const wanted = includeExtensions.checked;
-  const op = wanted ? api.permissions.request(MANAGEMENT) : api.permissions.remove(MANAGEMENT);
-  void op.then((ok) => {
-    if (!ok) includeExtensions.checked = !wanted;
-    showStatus(t(ok ? (wanted ? 'extensionsOn' : 'extensionsOffDone') : 'permissionUnchanged'));
+/**
+ * Checkbox bound to an optional permission. Permission requests must happen synchronously inside
+ * the user gesture (Firefox is strict), so the handler calls request/remove before any await.
+ * The background re-snapshots on permissions.onAdded/onRemoved.
+ */
+function bindPermission(box: HTMLInputElement, permission: chrome.permissions.Permissions, onText: string, offText: string): void {
+  box.addEventListener('change', () => {
+    const wanted = box.checked;
+    const op = wanted ? api.permissions.request(permission) : api.permissions.remove(permission);
+    void op.then((ok) => {
+      if (!ok) box.checked = !wanted;
+      showStatus(ok ? (wanted ? onText : offText) : t('permissionUnchanged'));
+    });
   });
-});
+}
+bindPermission(includeExtensions, MANAGEMENT, t('extensionsOn'), t('extensionsOffDone'));
+bindPermission(includeBookmarks, BOOKMARKS, t('bookmarksOn'), t('bookmarksOffDone'));
 
 // Theme applies instantly, no Save needed.
 theme.addEventListener('change', () => {

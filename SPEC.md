@@ -17,7 +17,7 @@ A minimal, lightweight WebExtension for Chrome and Firefox that syncs **open tab
 ## 2. Non-goals (v1)
 
 - Live **mirroring** of tabs (closing a tab on A closes it on B). v1 is a "tabs from other devices" view, like Firefox Sync.
-- Syncing history, bookmarks, passwords, cookies, or extension **settings/data** (browsers don't expose other extensions' storage).
+- Syncing history, passwords, cookies, or extension **settings/data** (browsers don't expose other extensions' storage).
 - Installing extensions silently. Browsers forbid it; we open the store page instead.
 - Safari, mobile browsers (Firefox Android maybe later).
 - Hosting a backend service.
@@ -154,9 +154,9 @@ Compression via native `CompressionStream('gzip')` (no deps).
 - `management` is an **optional permission**, requested from the options page when the user enables extension sync.
 - "Missing here" = present on another device and not here, matched by:
   1. same browser family → exact `id`;
-  2. cross-browser → normalised `name` (lowercase, accents/symbols stripped, "for Chrome/Firefox" removed, product name before a `:` / ` - ` separator when ≥ 4 chars). `homepageUrl` domain was dropped as a signal: too often a generic host (github.com). The user can **manually link** a remote extension to a local one or **ignore** it; the mapping is per device (`storage.local`), since it answers "what do I want on *this* device", and can be reset from the options page.
+  2. known store pairs → compare installed IDs across browsers, even for different names. Otherwise use normalised `name` (lowercase, accents/symbols stripped, "for Chrome/Firefox" removed, product name before a `:` / ` - ` separator when ≥ 4 chars). `homepageUrl` domain was dropped as a signal: too often a generic host (github.com). The user can **manually link** a remote extension to a local one or **ignore** it; the mapping is per device (`storage.local`), since it answers "what do I want on *this* device", and can be reset from the options page.
   3. "Only on this device" = local extensions matched on no other device.
-- Action: open store URL (`https://chromewebstore.google.com/detail/<id>` or `https://addons.mozilla.org/firefox/addon/<slug-or-id>/`; cross-browser → AMO/CWS search by name).
+- Action: open store URL (`https://chromewebstore.google.com/detail/<id>` or `https://addons.mozilla.org/firefox/addon/<slug-or-id>/`; known pairs use the destination ID or AMO slug, unknown cross-browser entries use store search by name. Installation requires browser confirmation).
 - Enable/disable remote-state replication: **not in v1** (Firefox `management.setEnabled` only works on themes; asymmetry not worth it).
 
 ### 6.4 Opening remote tabs
@@ -221,6 +221,16 @@ Compression via native `CompressionStream('gzip')` (no deps).
 3. **Sync model: devices view** (read-only "tabs from other devices"), the simplest option. Two-way mirroring is out of scope.
 4. **Distribution: public on Chrome Web Store + addons.mozilla.org.** → Needs a privacy policy, a store listing, and permissions kept minimal. Chrome Web Store charges a one-time $5 developer fee; AMO is free.
 5. **Synced tabs are shown in the extension popup only for v1.** The native bookmarks mirror is a future feature (§12).
+
+## 11b. Bookmarks devices view (v1.1, opt-in)
+
+Each device can add its bookmarks to its snapshot, so other devices can browse them in the popup, like tabs.
+
+- **Opt-in**: optional `bookmarks` permission (Firefox: optional data consent `bookmarksInfo`), toggled with "Include my bookmarks" in the settings. Off by default.
+- **Read-only, one-way**: no merge, no conflict handling. The only write is the user clicking "+ add here" on a remote bookmark or folder, which copies it under *Other bookmarks* (skipped if the URL is already bookmarked anywhere).
+- **Model**: roots mapped to `toolbar` / `menu` / `other` / `mobile` (Chrome `folderType`, Firefox root ids), same-kind roots merged, managed bookmarks skipped, only `http(s)` links, exclusions applied, at most 5,000 links (`truncated` flag).
+- **Size guard**: if the encrypted device file would exceed ~900 KB (GitHub truncates gist files over 1 MB), the bookmark tree is dropped and only the count is kept.
+- **Popup**: lazy-rendered folder tree per device; the filter box also searches bookmarks (title or URL) and shows the folder path.
 
 ## 12. Future feature: bookmarks folder mirror (post-v1, opt-in)
 

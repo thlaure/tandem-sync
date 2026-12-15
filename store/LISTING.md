@@ -29,18 +29,19 @@ Each store gets its own zip: same code, one manifest per browser (`scripts/manif
 
 ### Summary (≤ 132 characters, from `_locales/*/messages.json` → `extDescription`)
 
-- EN: Sync open tabs and installed extensions between Chrome and Firefox. End-to-end encrypted, no server.
-- FR: Synchronise les onglets ouverts et les extensions entre Chrome et Firefox. Chiffré de bout en bout, sans serveur.
+- EN: Sync open tabs, bookmarks and extensions between Chrome and Firefox. End-to-end encrypted, no server.
+- FR: Synchronise onglets, favoris et extensions entre Chrome et Firefox. Chiffré de bout en bout, sans serveur.
 
 ### Description — English
 
-Tandem Sync shows the tabs open on your other browsers, and the extensions you are missing, across Chrome and Firefox.
+Tandem Sync shows the tabs open on your other browsers, their bookmarks, and the extensions you are missing, across Chrome and Firefox.
 
 Your data never touches our servers, because there are none. Each browser writes an encrypted snapshot to a private GitHub Gist in your own account, and reads the snapshots of your other devices from there.
 
 • See the open tabs of every device: Chrome on your work laptop, Firefox at home…
 • Open one tab, or a whole window at once (pinned tabs kept, other tabs loaded lazily)
-• Filter tabs across all devices
+• Filter tabs and bookmarks across all devices
+• Bookmarks (optional): browse the bookmarks of your other browsers, open them, or copy a link or a whole folder into this browser
 • Extensions: see what is installed elsewhere but missing here, with a link to the right store page. Chrome and Firefox versions of the same extension are matched by name; ignore or link the ones that don't match.
 • End-to-end encrypted: AES-256-GCM with a key derived from your passphrase. GitHub only stores encrypted data.
 • Private windows, browser pages and sites you exclude are never synced
@@ -49,17 +50,18 @@ Your data never touches our servers, because there are none. Each browser writes
 
 Setup takes a minute: create a GitHub token with only the "gist" scope, choose a passphrase, and use the same two on each browser.
 
-Tandem Sync shows other devices' tabs; it does not mirror or close tabs, and never installs extensions by itself.
+Tandem Sync shows other devices' tabs; it does not mirror or close tabs, never edits your bookmarks, and never installs extensions by itself.
 
 ### Description — Français
 
-Tandem Sync affiche les onglets ouverts sur vos autres navigateurs, et les extensions qui vous manquent, entre Chrome et Firefox.
+Tandem Sync affiche les onglets ouverts sur vos autres navigateurs, leurs favoris, et les extensions qui vous manquent, entre Chrome et Firefox.
 
 Vos données ne passent jamais par nos serveurs : il n'y en a pas. Chaque navigateur écrit un instantané chiffré dans un GitHub Gist privé de votre propre compte, et y lit ceux de vos autres appareils.
 
 • Voyez les onglets ouverts de chaque appareil : Chrome sur le portable du bureau, Firefox à la maison…
 • Ouvrez un onglet, ou toute une fenêtre d'un coup (onglets épinglés conservés, les autres chargés à la demande)
-• Filtrez les onglets de tous vos appareils
+• Filtrez les onglets et favoris de tous vos appareils
+• Favoris (facultatif) : parcourez les favoris de vos autres navigateurs, ouvrez-les, ou copiez un lien ou tout un dossier dans ce navigateur
 • Extensions : voyez celles installées ailleurs mais absentes ici, avec un lien vers la bonne boutique. Les versions Chrome et Firefox d'une même extension sont reconnues par leur nom ; ignorez ou associez celles qui ne correspondent pas.
 • Chiffré de bout en bout : AES-256-GCM avec une clé dérivée de votre phrase secrète. GitHub ne stocke que des données chiffrées.
 • Les fenêtres privées, les pages du navigateur et les sites exclus ne sont jamais synchronisés
@@ -68,14 +70,14 @@ Vos données ne passent jamais par nos serveurs : il n'y en a pas. Chaque naviga
 
 Configuration en une minute : créez un jeton GitHub avec la seule portée « gist », choisissez une phrase secrète, et utilisez les deux sur chaque navigateur.
 
-Tandem Sync affiche les onglets des autres appareils ; il ne les recopie ni ne les ferme, et n'installe jamais d'extension tout seul.
+Tandem Sync affiche les onglets des autres appareils ; il ne les recopie ni ne les ferme, ne modifie jamais vos favoris, et n'installe jamais d'extension tout seul.
 
 ---
 
 ## Chrome Web Store — Privacy practices tab
 
 **Single purpose:**
-Show the user the open tabs and installed extensions of their other browsers (Chrome and Firefox), synced through an end-to-end encrypted private GitHub Gist in the user's own account.
+Show the user the open tabs, bookmarks and installed extensions of their other browsers (Chrome and Firefox), synced through an end-to-end encrypted private GitHub Gist in the user's own account.
 
 **Permission justifications:**
 
@@ -85,12 +87,13 @@ Show the user the open tabs and installed extensions of their other browsers (Ch
 | `storage` | Store settings, the user's GitHub token, the encryption key derived from the passphrase, and cached snapshots locally. |
 | `alarms` | Periodic background sync every 15 minutes and retries with backoff after a network error. |
 | `management` (optional) | Only when the user enables "Include my installed extensions": read the names, versions and ids of installed extensions to show which ones are missing on another device. Never used to install, remove or change extensions. |
+| `bookmarks` (optional, 1.1.0) | Only when the user enables "Include my bookmarks": read the titles, URLs and folders of the user's bookmarks to show them on the user's other devices. Writes only when the user clicks "+ add here" on a bookmark from another device, which creates that bookmark (or folder) under "Other bookmarks". Never edits or deletes existing bookmarks. |
 | Host `https://api.github.com/*` (optional) | Requested when the user connects sync: read and write the user's own private sync gist. |
 
 **Remote code:** No, I am not using remote code. All code is bundled in the package.
 
 **Data usage** — declare (conservative: the data is end-to-end encrypted and only goes to the user's own GitHub account, the developer never receives it):
-- ☑ **Web history** — URLs and titles of open tabs.
+- ☑ **Web history** — URLs and titles of open tabs, and of bookmarks when the user enables them (1.1.0).
 - ☑ **Authentication information** — the user's GitHub token, stored locally and sent only to api.github.com.
 - Certify all three: not sold to third parties; not used or transferred for purposes unrelated to the single purpose; not used to determine creditworthiness or for lending.
 
@@ -98,7 +101,7 @@ Show the user the open tabs and installed extensions of their other browsers (Ch
 
 - **Package:** `artifacts/tandem-sync-firefox-1.0.0.zip`.
 - **Compatibility:** Firefox for desktop only. Untick *Firefox for Android*: the extension relies on the `windows` API, which Android does not have.
-- **Firefox data consent** (manifest, Firefox 142+): `required: ["browsingActivity"]` (tab URLs leave the browser, encrypted, for the user's gist), `optional: ["technicalAndInteraction"]` (extension list, requested together with the `management` permission when the user enables it).
+- **Firefox data consent** (manifest, Firefox 142+): `required: ["browsingActivity"]` (tab URLs leave the browser, encrypted, for the user's gist), `optional: ["technicalAndInteraction", "bookmarksInfo"]` (extension list and bookmarks, each requested together with its permission, `management` or `bookmarks`, when the user enables it; `bookmarksInfo` since 1.1.0).
 - **Source code:** required, because the package is bundled and minified with esbuild. Upload `artifacts/tandem-sync-source-1.0.0.zip`.
 - **Notes to reviewer:**
 
