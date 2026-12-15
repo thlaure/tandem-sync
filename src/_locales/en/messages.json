@@ -428,5 +428,26 @@
   },
   "importNotExport": {
     "message": "not a Tandem Sync export"
+  },
+  "tokenHowTo": {
+    "message": "How do I create the token?"
+  },
+  "tokenStep1Link": {
+    "message": "Open GitHub's new token page"
+  },
+  "tokenStep1": {
+    "message": "(sign in to GitHub first). The name and the \"gist\" scope are already filled in."
+  },
+  "tokenStep2": {
+    "message": "Choose an expiration. When the token expires, sync stops: create a new one, then click \"Disconnect this device\" and connect again."
+  },
+  "tokenStep3": {
+    "message": "Tick only the \"gist\" scope. Tandem Sync needs nothing else, and a token with fewer rights is safer."
+  },
+  "tokenStep4": {
+    "message": "Click \"Generate token\", copy it (it starts with ghp_) and paste it above. GitHub shows it only once."
+  },
+  "tokenStep5": {
+    "message": "On your other browsers, use a token from the same GitHub account (the same one, or a new one) and the same passphrase."
   }
 }

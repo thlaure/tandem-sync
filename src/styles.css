@@ -587,3 +587,27 @@ button.inline-text {
 .welcome li::marker {
   color: var(--blue);
 }
+
+/* --- Token how-to (options) -------------------------------------------------------------- */
+
+.options details.howto {
+  margin: 2px 0 4px;
+  font-size: 12px;
+}
+.options details.howto summary {
+  color: var(--blue);
+  cursor: pointer;
+  display: list-item;
+  list-style: none;
+}
+.options ol.steps {
+  margin: 6px 0 4px;
+  padding: 8px 12px 8px 30px;
+  line-height: 1.7;
+  color: var(--fg-dim);
+  background: var(--bg);
+  border-left: 2px solid var(--blue);
+}
+.options ol.steps li::marker {
+  color: var(--blue);
+}

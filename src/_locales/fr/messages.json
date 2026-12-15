@@ -428,5 +428,26 @@
   },
   "importNotExport": {
     "message": "ce n'est pas un export Tandem Sync"
+  },
+  "tokenHowTo": {
+    "message": "Comment créer le jeton ?"
+  },
+  "tokenStep1Link": {
+    "message": "Ouvrez la page de création de jeton GitHub"
+  },
+  "tokenStep1": {
+    "message": "(connectez-vous d'abord à GitHub). Le nom et la portée « gist » sont déjà remplis."
+  },
+  "tokenStep2": {
+    "message": "Choisissez une date d'expiration. Quand le jeton expire, la synchro s'arrête : créez-en un nouveau, puis cliquez sur « Déconnecter cet appareil » et reconnectez-vous."
+  },
+  "tokenStep3": {
+    "message": "Cochez uniquement la portée « gist ». Tandem Sync n'a besoin de rien d'autre, et un jeton aux droits réduits est plus sûr."
+  },
+  "tokenStep4": {
+    "message": "Cliquez sur « Generate token », copiez-le (il commence par ghp_) et collez-le ci-dessus. GitHub ne l'affiche qu'une fois."
+  },
+  "tokenStep5": {
+    "message": "Sur vos autres navigateurs, utilisez un jeton du même compte GitHub (le même ou un nouveau) et la même phrase secrète."
   }
 }
