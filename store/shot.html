@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Store screenshot frame (1280×800, or 440×280 promo tile with ?tile).
+     Serve the repo root and open /store/shot.html?src=<demo page>&title=…&sub=… -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --bg:#1a1b26; --bg2:#16161e; --fg:#c0caf5; --dim:#a9b1d6; --muted:#565f89; --blue:#7aa2f7; --magenta:#bb9af7; --border:#414868; }
+  html, body { margin:0; height:100%; background:radial-gradient(ellipse at 70% 40%, #24283b, var(--bg2) 70%); color:var(--fg);
+    font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace; overflow:hidden; }
+  main { display:flex; align-items:center; gap:72px; height:100%; padding:0 96px; box-sizing:border-box; }
+  .text { flex:1; }
+  .brand { display:flex; align-items:center; gap:12px; color:var(--blue); font-weight:700; font-size:20px; }
+  .brand img { width:40px; height:40px; }
+  h1 { font-size:40px; line-height:1.25; margin:28px 0 18px; color:var(--fg); }
+  h1 em { font-style:normal; color:var(--magenta); }
+  p { font-size:18px; line-height:1.6; color:var(--dim); margin:0; }
+  ul { list-style:none; padding:0; margin:28px 0 0; font-size:16px; line-height:2; color:var(--dim); }
+  li::before { content:"▸ "; color:var(--blue); }
+  iframe { border:0; flex:none; box-shadow:0 20px 60px #0008; }
+  .popup iframe { width:430px; height:640px; }
+  .options iframe { width:620px; height:640px; }
+  /* Promo tile */
+  .tile main { gap:20px; padding:0 32px; }
+  .tile .brand { font-size:26px; }
+  .tile .brand img { width:64px; height:64px; }
+  .tile p { font-size:14px; margin-top:14px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="text">
+    <div class="brand"><img src="../src/icons/icon-128.png" alt="" /> Tandem Sync</div>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+    <ul id="points"></ul>
+  </div>
+  <iframe id="frame" title="screenshot"></iframe>
+</main>
+<script>
+  const q = new URLSearchParams(location.search);
+  const h1 = document.getElementById('title');
+  // *word* → highlighted
+  for (const [i, part] of (q.get('title') ?? '').split('*').entries()) h1.append(i % 2 ? Object.assign(document.createElement('em'), { textContent: part }) : part);
+  document.getElementById('sub').textContent = q.get('sub') ?? '';
+  for (const point of q.getAll('point')) document.getElementById('points').append(Object.assign(document.createElement('li'), { textContent: point }));
+  if (q.has('tile')) {
+    document.body.className = 'tile';
+    document.getElementById('frame').remove();
+    h1.remove();
+  } else {
+    document.body.className = q.get('src')?.startsWith('options') ? 'options' : 'popup';
+    document.getElementById('frame').src = `../demo/${q.get('src')}`;
+  }
+</script>
+</body>
+</html>

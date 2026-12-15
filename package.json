@@ -1,6 +1,6 @@
 {
   "name": "tandem-sync",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Minimal Chrome/Firefox extension to sync open tabs and installed extensions across browsers.",
   "type": "module",
@@ -13,7 +13,8 @@
     "start:firefox": "web-ext run --source-dir dist --target firefox-desktop",
     "start:chrome": "web-ext run --source-dir dist --target chromium",
     "package": "web-ext build --source-dir dist --artifacts-dir artifacts --overwrite-dest",
-    "check": "npm run typecheck && npm test && npm run build && npm run lint"
+    "check": "npm run typecheck && npm test && npm run build && npm run lint",
+    "package:source": "mkdir -p artifacts && git archive --format=zip --prefix=tandem-sync/ -o artifacts/tandem-sync-source-$npm_package_version.zip HEAD"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.300",

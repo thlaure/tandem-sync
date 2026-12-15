@@ -1,5 +1,5 @@
 /** Glue between browser APIs and the pure snapshot builder. */
-import { api, detectBrowser, type BrowserFamily } from '../lib/browser';
+import { api, detectBrowser, extensionsPermission, type BrowserFamily } from '../lib/browser';
 import { compileExclusions } from '../lib/exclusions';
 import { defaultDeviceName } from '../lib/format';
 import { buildSnapshot, hashSnapshot, type RawExtension, type Snapshot } from '../lib/snapshot';
@@ -27,7 +27,7 @@ async function resolveDeviceName(settings: Settings, browser: BrowserFamily): Pr
 
 /** Installed extensions, or `null` if the optional `management` permission is not granted. */
 async function getExtensions(): Promise<RawExtension[] | null> {
-  const granted = await api.permissions.contains({ permissions: ['management'] });
+  const granted = await api.permissions.contains(extensionsPermission());
   if (!granted || !api.management) return null;
   return api.management.getAll();
 }

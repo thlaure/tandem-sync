@@ -20,3 +20,15 @@ export function detectBrowser(extensionUrl: string = api.runtime.getURL('')): Br
   if (extensionUrl.startsWith('chrome-extension://')) return 'chrome';
   return 'other';
 }
+
+/**
+ * Permission needed to include the installed extensions in the snapshot: `management`, plus on
+ * Firefox the optional `technicalAndInteraction` data-collection consent (Firefox 140+ built-in
+ * data consent; the list leaves the browser, encrypted, to the user's gist). Chrome rejects the
+ * unknown `data_collection` key, so it is only added on Firefox.
+ */
+export function extensionsPermission(browser: BrowserFamily = detectBrowser()): chrome.permissions.Permissions {
+  const permission: chrome.permissions.Permissions & { data_collection?: string[] } = { permissions: ['management'] };
+  if (browser === 'firefox') permission.data_collection = ['technicalAndInteraction'];
+  return permission;
+}

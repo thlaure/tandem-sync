@@ -15,7 +15,7 @@ const options = {
   outdir,
   bundle: true,
   format: 'esm',
-  target: ['chrome121', 'firefox128'],
+  target: ['chrome121', 'firefox140'],
   minify: !watch,
   sourcemap: watch ? 'inline' : false,
   legalComments: 'none',

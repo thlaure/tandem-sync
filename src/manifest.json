@@ -25,19 +25,34 @@
   },
   "background": {
     "service_worker": "background/background.js",
-    "scripts": ["background/background.js"],
+    "scripts": [
+      "background/background.js"
+    ],
     "type": "module"
   },
-  "permissions": ["tabs", "storage", "alarms"],
-  "optional_permissions": ["management"],
-  "optional_host_permissions": ["https://api.github.com/*"],
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms"
+  ],
+  "optional_permissions": [
+    "management"
+  ],
+  "optional_host_permissions": [
+    "https://api.github.com/*"
+  ],
   "minimum_chrome_version": "121",
   "browser_specific_settings": {
     "gecko": {
       "id": "tandem-sync@tandem-sync.dev",
-      "strict_min_version": "128.0",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
-        "required": ["none"]
+        "required": [
+          "browsingActivity"
+        ],
+        "optional": [
+          "technicalAndInteraction"
+        ]
       }
     }
   }

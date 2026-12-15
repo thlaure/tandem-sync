@@ -202,7 +202,7 @@ Compression via native `CompressionStream('gzip')` (no deps).
 | Background CPU | Idle except on debounced events/alarms |
 | Network | ≤ 1 upload per change burst; no upload if unchanged |
 | Tabs supported | 1 000 tabs / device without UI jank (virtualised list not needed below that; simple filter) |
-| Browsers | Chrome ≥ 121 (and Chromium: Edge, Brave), Firefox ≥ 128 ESR |
+| Browsers | Chrome ≥ 121 (and Chromium: Edge, Brave), Firefox ≥ 140 ESR (needed for Firefox's built-in data-collection consent, mandatory for new AMO extensions) |
 
 ## 10. Risks / open points
 

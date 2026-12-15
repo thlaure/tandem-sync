@@ -15,9 +15,14 @@ describe('manifest', () => {
     expect(manifest).not.toHaveProperty('host_permissions');
   });
 
-  it('declares a Firefox id and no data collection', () => {
-    expect(manifest.browser_specific_settings.gecko.id).toMatch(/@/);
-    expect(manifest.browser_specific_settings.gecko.data_collection_permissions.required).toEqual(['none']);
+  it('declares a Firefox id and its data collection (built-in consent, Firefox 140+)', () => {
+    const gecko = manifest.browser_specific_settings.gecko;
+    expect(gecko.id).toMatch(/@/);
+    expect(parseFloat(gecko.strict_min_version)).toBeGreaterThanOrEqual(140);
+    // Tab URLs leave the browser (encrypted) for the user's gist: core feature, so required.
+    expect(gecko.data_collection_permissions.required).toEqual(['browsingActivity']);
+    // The extensions list is opt-in, requested together with `management`.
+    expect(gecko.data_collection_permissions.optional).toEqual(['technicalAndInteraction']);
   });
 
   it('has a package version in semver form (copied into the built manifest)', () => {

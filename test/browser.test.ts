@@ -19,3 +19,11 @@ describe('detectBrowser', () => {
     expect(detectBrowser()).toBe('chrome');
   });
 });
+
+describe('extensionsPermission', () => {
+  it('adds the Firefox data-collection consent only on Firefox', async () => {
+    const { extensionsPermission } = await import('../src/lib/browser');
+    expect(extensionsPermission('chrome')).toEqual({ permissions: ['management'] });
+    expect(extensionsPermission('firefox')).toEqual({ permissions: ['management'], data_collection: ['technicalAndInteraction'] });
+  });
+});

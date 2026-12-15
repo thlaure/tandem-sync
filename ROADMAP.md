@@ -9,7 +9,7 @@ Estimates assume one developer, part-time (~10 h/week). Each milestone ends with
 | **M2 — Crypto + Gist remote** | `crypto.ts` (PBKDF2, AES-GCM, gzip), `Remote` interface, Gist adapter (create/discover gist, ETag), options page (token, passphrase, device name), error badge + backoff. | 1.5 wk | Two Chrome profiles see each other's encrypted blobs in the gist; wrong passphrase handled. |
 | **M3 — Devices view (MVP)** | Pull on popup open + alarm, cache, device list with windows/tabs, filter box, open tab / open window (pinned, lazy), stale device removal. | 1 wk | **MVP release**: Chrome ↔ Firefox tab sync works end-to-end. |
 | **M4 — Extensions diff** | Optional `management` permission flow, missing/extra diff, store links (CWS / AMO / cross-store search), manual link/ignore mapping. | 1 wk | "3 missing here" list with working store links on both browsers. |
-| **M5 — Polish & publish** | Onboarding flow, dark mode, i18n (en/fr), export/import JSON, privacy policy, icons, store listings, submit to CWS + AMO. | 1 wk | v1.0 listed on both stores. |
+| **M5 — Polish & publish** | Onboarding flow, dark mode, i18n (en/fr), export/import JSON, privacy policy, icons, store listings, submit to CWS + AMO. | 1 wk | v1.0 listed on both stores. *Done up to submission: see `store/LISTING.md` checklist.* |
 
 **v1.0 total ≈ 6 weeks part-time.**
 

@@ -1,4 +1,4 @@
-import { api, detectBrowser } from '../lib/browser';
+import { api, detectBrowser, extensionsPermission } from '../lib/browser';
 import { parsePatterns } from '../lib/exclusions';
 import { defaultDeviceName } from '../lib/format';
 import { getLocal, getSettings, MSG_SYNC_NOW, setLocal, updateSettings, type Theme } from '../lib/store';
@@ -8,7 +8,7 @@ import { localizePage, t } from '../lib/i18n';
 import { makeExport, parseImport } from '../lib/backup';
 import './sync-setup';
 
-const MANAGEMENT: chrome.permissions.Permissions = { permissions: ['management'] };
+const MANAGEMENT = extensionsPermission();
 
 const form = document.getElementById('settings') as HTMLFormElement;
 const deviceName = document.getElementById('device-name') as HTMLInputElement;
