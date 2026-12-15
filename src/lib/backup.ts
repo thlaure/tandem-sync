@@ -47,7 +47,7 @@ export interface ImportResult {
 const THEMES: readonly Theme[] = ['system', 'dark', 'light'];
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const strings = (v: unknown, max: number): string[] | undefined =>
-  Array.isArray(v) && v.every((s) => typeof s === 'string') ? (v as string[]).slice(0, max).map((s) => s.slice(0, 500)) : undefined;
+  Array.isArray(v) && v.every((s) => typeof s === 'string') ? v.slice(0, max).map((s) => s.slice(0, 500)) : undefined;
 
 /** Parse an export file. Unknown or malformed fields are dropped; a wrong file throws. */
 export function parseImport(text: string): ImportResult {

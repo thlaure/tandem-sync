@@ -91,7 +91,7 @@ api.storage.onChanged.addListener((changes, area) => {
 api.runtime.onInstalled.addListener((details) => {
   void snapshotNow();
   // First install: open the settings page, which shows the welcome steps until sync is set up.
-  if (details.reason === 'install') void api.runtime.openOptionsPage();
+  if ((details.reason as string) === 'install') void api.runtime.openOptionsPage();
 });
 api.runtime.onStartup.addListener(() => void snapshotNow());
 api.alarms.onAlarm.addListener((alarm) => {

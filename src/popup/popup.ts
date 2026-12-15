@@ -362,7 +362,7 @@ async function refresh(): Promise<void> {
   if (busy) return;
   setBusy(true);
   try {
-    const answer = api.runtime.sendMessage({ type: MSG_SYNC_NOW }) as Promise<{ ok: boolean; error?: string } | undefined>;
+    const answer = api.runtime.sendMessage<Message, { ok: boolean; error?: string } | undefined>({ type: MSG_SYNC_NOW });
     const timeout = new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 30_000));
     const response = await Promise.race([answer, timeout]).catch(() => undefined);
     backgroundError = response === undefined;

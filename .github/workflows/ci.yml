@@ -5,6 +5,9 @@ on:
     branches: [main, dev]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -16,6 +19,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run lint:code
       - run: npm test
       - run: npm run build
       - run: npm run lint
@@ -24,3 +28,21 @@ jobs:
         with:
           name: tandem-sync
           path: artifacts/*.zip
+
+  smoke:
+    # Loads the built extension in a real Chrome for Testing: catches a background worker that
+    # dies on start, which unit tests cannot see.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Chrome for Testing
+        run: |
+          path=$(npx @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/cft" | tail -1 | cut -d' ' -f2-)
+          echo "CHROME_PATH=$path" >> "$GITHUB_ENV"
+      - run: npm run smoke

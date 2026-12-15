@@ -118,7 +118,8 @@ npm ci
 npm run dev             # esbuild watch → dist/
 npm run start:chrome    # Chromium with dist/ loaded (web-ext; branded Chrome 137+ ignores it, use Load unpacked)
 npm run start:firefox   # Firefox with dist/ loaded (web-ext)
-npm run check           # typecheck + tests + build + web-ext lint
+npm run check           # typecheck + ESLint + tests + build + web-ext lint
+npm run smoke           # load dist/ in Chrome for Testing, check the background really runs
 npm run package         # store zip in artifacts/
 npm run package:source  # source zip of HEAD for the AMO review
 ```

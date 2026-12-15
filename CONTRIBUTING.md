@@ -12,7 +12,15 @@ Thanks for helping. Tandem Sync aims to stay **small, dependency-free and privat
 ```sh
 npm ci
 npm run dev      # rebuilds dist/ on change; reload the extension in the browser
-npm run check    # must pass: typecheck, tests, build, web-ext lint
+npm run check    # must pass: typecheck, ESLint, tests, build, web-ext lint
+npm run smoke    # real-browser check of the built extension (CI runs it too)
+```
+
+`npm run smoke` needs a Chrome for Testing binary, because branded Chrome refuses to load unpacked extensions from automation:
+
+```sh
+npx @puppeteer/browsers install chrome@stable   # prints the binary path
+CHROME_PATH="<that path>" npm run smoke
 ```
 
 - Branch from `dev`, open the pull request against `dev`.

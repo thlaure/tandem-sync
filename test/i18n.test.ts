@@ -34,7 +34,7 @@ describe('i18n catalogs', () => {
   it('have the same keys in English and French, none empty', () => {
     expect(Object.keys(fr).sort()).toEqual(Object.keys(en).sort());
     for (const catalog of [en, fr]) {
-      for (const entry of Object.values(catalog)) expect((entry as { message: string }).message.trim()).not.toBe('');
+      for (const entry of Object.values(catalog)) expect(entry.message.trim()).not.toBe('');
     }
   });
 

@@ -59,7 +59,7 @@ export interface LocalState {
 export const SYNC_KEYS = ['sync', 'syncStatus', 'lastPushedHash', 'remoteVersion', 'remoteDevices'] as const;
 
 export async function getLocal<K extends keyof LocalState>(...keys: K[]): Promise<Partial<Pick<LocalState, K>>> {
-  return (await api.storage.local.get(keys)) as Partial<Pick<LocalState, K>>;
+  return api.storage.local.get<Partial<Pick<LocalState, K>>>(keys);
 }
 
 export async function setLocal(values: Partial<LocalState>): Promise<void> {
