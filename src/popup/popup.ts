@@ -346,7 +346,7 @@ function renderMissing(item: MissingExtension, ignored: boolean): HTMLLIElement 
       actions.append(select);
     }
     const get = smallButton(
-      t(item.exact ? 'extGet' : 'extSearch'),
+      item.exact ? t('extGet', browserLabel(detectBrowser())) : t('extSearch'),
       t(item.exact ? 'extGetTitle' : 'extSearchTitle', item.installUrl),
       () => void openTab(item.installUrl, true).then(() => window.close()),
       'inline get',

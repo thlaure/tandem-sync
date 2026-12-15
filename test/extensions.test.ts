@@ -1,3 +1,4 @@
+import { storePairs } from '../src/lib/storePairs';
 import { describe, expect, it } from 'vitest';
 import type { BrowserFamily } from '../src/lib/browser';
 import { diffExtensions, matchKey, sourceKey, storeSearch } from '../src/lib/extensions';
@@ -99,5 +100,28 @@ describe('store links', () => {
   it('searches the store of this browser', () => {
     expect(storeSearch('Dark Reader', 'firefox')).toBe('https://addons.mozilla.org/firefox/search/?q=Dark%20Reader');
     expect(storeSearch('Dark Reader', 'chrome')).toBe('https://chromewebstore.google.com/search/Dark%20Reader');
+  });
+});
+
+describe('cross-store installation', () => {
+  it.each(storePairs)('opens both listings and detects installation for $slug', ({ chrome, firefox, slug }) => {
+    const fromChrome = device('c', 'chrome', [ext(chrome, 'Original')]);
+    const fromFirefox = device('f', 'firefox', [ext(firefox, 'Translated')]);
+    const ff = diffExtensions({ browser: 'firefox', extensions: [] }, [fromChrome]);
+    expect(ff.missing[0]).toMatchObject({ exact: true, installUrl: `https://addons.mozilla.org/firefox/addon/${slug}/` });
+    const cr = diffExtensions({ browser: 'chrome', extensions: [] }, [fromFirefox]);
+    expect(cr.missing[0]).toMatchObject({ exact: true, installUrl: `https://chromewebstore.google.com/detail/${chrome}` });
+    const installed = diffExtensions({ browser: 'firefox', extensions: [ext(firefox, 'Translated')] }, [fromChrome]);
+    expect(installed).toEqual({ missing: [], ignored: [], onlyHere: [] });
+    expect(diffExtensions({ browser: 'chrome', extensions: [ext(chrome, 'Original')] }, [fromFirefox])).toEqual(installed);
+  });
+
+  it('keeps lookalikes separate and honors older ignores', () => {
+    const here = { browser: 'chrome' as const, extensions: [ext('fake', 'Dark Reader')] };
+    const remote = device('f', 'firefox', [ext('addon@darkreader.org', 'Dark Reader')]);
+    expect(diffExtensions(here, [remote]).missing).toHaveLength(1);
+    expect(diffExtensions(here, [remote], { ignored: ['dark reader'], links: {} }).ignored[0]?.key).toBe('dark reader');
+    const unknown = device('f', 'firefox', [ext('fake', 'Dark Reader')]);
+    expect(diffExtensions({ browser: 'chrome', extensions: [] }, [unknown]).missing[0]?.exact).toBe(false);
   });
 });

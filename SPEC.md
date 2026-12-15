@@ -154,9 +154,9 @@ Compression via native `CompressionStream('gzip')` (no deps).
 - `management` is an **optional permission**, requested from the options page when the user enables extension sync.
 - "Missing here" = present on another device and not here, matched by:
   1. same browser family → exact `id`;
-  2. cross-browser → normalised `name` (lowercase, accents/symbols stripped, "for Chrome/Firefox" removed, product name before a `:` / ` - ` separator when ≥ 4 chars). `homepageUrl` domain was dropped as a signal: too often a generic host (github.com). The user can **manually link** a remote extension to a local one or **ignore** it; the mapping is per device (`storage.local`), since it answers "what do I want on *this* device", and can be reset from the options page.
+  2. known store pairs → compare installed IDs across browsers, even for different names. Otherwise use normalised `name` (lowercase, accents/symbols stripped, "for Chrome/Firefox" removed, product name before a `:` / ` - ` separator when ≥ 4 chars). `homepageUrl` domain was dropped as a signal: too often a generic host (github.com). The user can **manually link** a remote extension to a local one or **ignore** it; the mapping is per device (`storage.local`), since it answers "what do I want on *this* device", and can be reset from the options page.
   3. "Only on this device" = local extensions matched on no other device.
-- Action: open store URL (`https://chromewebstore.google.com/detail/<id>` or `https://addons.mozilla.org/firefox/addon/<slug-or-id>/`; cross-browser → AMO/CWS search by name).
+- Action: open store URL (`https://chromewebstore.google.com/detail/<id>` or `https://addons.mozilla.org/firefox/addon/<slug-or-id>/`; known pairs use the destination ID or AMO slug, unknown cross-browser entries use store search by name. Installation requires browser confirmation).
 - Enable/disable remote-state replication: **not in v1** (Firefox `management.setEnabled` only works on themes; asymmetry not worth it).
 
 ### 6.4 Opening remote tabs

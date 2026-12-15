@@ -571,7 +571,11 @@ summary:focus-within button.inline,
   font-size: 11px;
   color: var(--green);
 }
+li.ext-missing {
+  flex-wrap: wrap;
+}
 li.ext-missing .row-actions {
+  margin-left: auto;
   display: flex;
   gap: 4px;
   align-items: center;

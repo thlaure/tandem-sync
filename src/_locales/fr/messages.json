@@ -175,7 +175,7 @@
     "message": "Déjà installée ici sous un autre nom ?"
   },
   "extGet": {
-    "message": "installer"
+    "message": "Installer sur {0}"
   },
   "extGetTitle": {
     "message": "Ouvrir sa page sur la boutique ({0})"

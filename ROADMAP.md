@@ -18,7 +18,8 @@ Estimates assume one developer, part-time (~10 h/week). Each milestone ends with
 | Version | Feature |
 |---------|---------|
 | v1.1 | **Bookmarks devices view** (opt-in, done): browse/search/open other devices' bookmarks, copy a link or folder here. See SPEC §11b. |
-| v1.2 | WebDAV adapter (Nextcloud, etc.); `storage.sync` adapter for single-vendor zero-setup mode. |
+| v1.2 | Cross-browser install links for known extension pairs, with store search fallback. |
+| Later | WebDAV adapter (Nextcloud, etc.); `storage.sync` adapter for single-vendor zero-setup mode. |
 | v1.3 | Tab groups round-trip (Chrome + Firefox `tabGroups` where available); "send tab to device" (push a URL into another device's inbox file). |
 | v1.4 | **Bookmarks folder mirror** (opt-in): write remote devices' tabs into a native `Tandem/<device>/<window>` bookmark folder via `bookmarks` API (optional permission). Handle duplicate writes caused by native browser sync (single writer per browser family or dedupe by title/url). See SPEC §12. |
 | v1.5 | Snapshot history browser (uses gist revisions) → restore a past session. |
