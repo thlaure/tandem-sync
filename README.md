@@ -2,6 +2,32 @@
 
 Minimal Chrome/Firefox extension that syncs open tabs and the installed-extensions list across browsers. End-to-end encrypted, no server. See [SPEC.md](SPEC.md) and [ROADMAP.md](ROADMAP.md).
 
+## Set up sync
+
+Tandem Sync stores its data in a private GitHub Gist on your own account. It needs a GitHub token that can only access gists.
+
+### 1. Create the token
+
+1. Sign in to GitHub and open **[New personal access token (classic)](https://github.com/settings/tokens/new?scopes=gist&description=Tandem%20Sync)**. The link pre-fills the note and the scope. Without it: avatar → *Settings* → *Developer settings* → *Personal access tokens* → *Tokens (classic)* → *Generate new token* → *Generate new token (classic)*.
+2. **Note**: `Tandem Sync` (any name, it is only a label).
+3. **Expiration**: your choice. When the token expires, sync stops with "GitHub rejected the token": create a new one and connect again (see below).
+4. **Scopes**: tick **only `gist`**. Leave everything else unticked: the extension needs nothing else, and a token with fewer rights is safer if it ever leaks.
+5. Click **Generate token** and copy it (`ghp_…`). GitHub shows it only once.
+
+Use the same GitHub account (one token, or one token per device) on all your browsers: they find each other through the gist in that account.
+
+### 2. Connect each browser
+
+1. Open the extension settings (⚙ in the popup, or the page that opens on first install).
+2. Paste the token, choose a passphrase (10+ characters), type it again, click **Connect**.
+   - First browser: the extension creates a private gist named `tandem:v1`.
+   - Next browsers: it finds that gist; use the **same passphrase**, otherwise it refuses to connect.
+3. Click the toolbar icon: your other devices appear once they have synced (within a few seconds, or click ⟳).
+
+The token and the key derived from the passphrase stay in the browser's local storage; the passphrase itself is never stored and cannot be recovered. If you lose it, delete the `tandem:v1` gist on https://gist.github.com and connect every browser again with a new one.
+
+**Replacing an expired or revoked token:** settings → **Disconnect this device**, then connect again with the new token and the same passphrase. You can revoke a token at any time in GitHub → *Settings* → *Developer settings* → *Personal access tokens*.
+
 ## Develop
 
 Requires Node 22+.
