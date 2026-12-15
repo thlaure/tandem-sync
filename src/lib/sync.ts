@@ -73,6 +73,23 @@ export function encodeSnapshot(key: Uint8Array<ArrayBuffer>, snapshot: Snapshot)
   return sealJson(key, snapshot, deviceAad(snapshot.deviceId));
 }
 
+/**
+ * GitHub returns files over 1 MB truncated, which other devices could not decrypt. Stay well under:
+ * if the encrypted snapshot is too big, publish it without the bookmark links (count kept, flagged
+ * as truncated) so tabs and extensions still sync.
+ */
+export const MAX_DEVICE_FILE_BYTES = 900_000;
+
+export async function encodeSnapshotWithinLimit(
+  key: Uint8Array<ArrayBuffer>,
+  snapshot: Snapshot,
+  maxBytes: number = MAX_DEVICE_FILE_BYTES,
+): Promise<string> {
+  const full = await encodeSnapshot(key, snapshot);
+  if (full.length <= maxBytes || !snapshot.bookmarks) return full;
+  return encodeSnapshot(key, { ...snapshot, bookmarks: { roots: [], count: snapshot.bookmarks.count, truncated: true } });
+}
+
 export type RemoteDevice =
   | { deviceId: string; ok: true; snapshot: Snapshot }
   | { deviceId: string; ok: false; error: string };

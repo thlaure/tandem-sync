@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { retryDelayMinutes } from '../src/background/sync';
 import { sealJson } from '../src/lib/crypto';
 import { SNAPSHOT_SCHEMA, type Snapshot } from '../src/lib/snapshot';
-import { createMeta, decodeDevices, deviceFile, encodeSnapshot, META_FILE, PassphraseError, unlockMeta } from '../src/lib/sync';
+import { createMeta, decodeDevices, deviceFile, encodeSnapshot, encodeSnapshotWithinLimit, META_FILE, PassphraseError, unlockMeta } from '../src/lib/sync';
 
 const FAST = 1_000;
 
@@ -79,5 +79,30 @@ describe('retryDelayMinutes', () => {
   it('backs off exponentially then gives up', () => {
     expect([0, 1, 2, 3, 4, 5].map(retryDelayMinutes)).toEqual([1, 2, 4, 8, 16, 32]);
     expect(retryDelayMinutes(6)).toBeNull();
+  });
+});
+
+describe('encodeSnapshotWithinLimit', () => {
+  const withBookmarks = (n: number): Snapshot => ({
+    ...snap('big', 1),
+    bookmarks: {
+      count: n,
+      roots: [{ kind: 'toolbar', children: Array.from({ length: n }, (_, i) => ({ title: `Bookmark ${i} ${'x'.repeat(40)}`, url: `https://example.com/${i}/${Math.random()}` })) }],
+    },
+  });
+
+  it('keeps everything when under the limit', async () => {
+    const { key } = await createMeta('passphrase-123', FAST);
+    const sealed = await encodeSnapshotWithinLimit(key, withBookmarks(3));
+    const [device] = await decodeDevices(key, { [deviceFile('big')]: sealed }, 'me');
+    expect(device?.ok && device.snapshot.bookmarks?.roots[0]?.children).toHaveLength(3);
+  });
+
+  it('drops the bookmark links (keeping tabs and the count) when the file would be too large', async () => {
+    const { key } = await createMeta('passphrase-123', FAST);
+    const sealed = await encodeSnapshotWithinLimit(key, withBookmarks(500), 2_000);
+    const [device] = await decodeDevices(key, { [deviceFile('big')]: sealed }, 'me');
+    expect(device?.ok && device.snapshot.bookmarks).toEqual({ roots: [], count: 500, truncated: true });
+    expect(device?.ok && device.snapshot.windows).toHaveLength(1);
   });
 });

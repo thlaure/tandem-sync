@@ -58,23 +58,30 @@ api.tabs.onUpdated.addListener((_tabId, change) => {
 api.windows.onCreated.addListener(markDirty);
 api.windows.onRemoved.addListener(markDirty);
 
-// --- Extensions (events only exist once the optional `management` permission is granted) --
-// Chrome always exposes `chrome.management` (getSelf, uninstallSelf), but its events are
-// undefined without the permission, so check the events themselves. A throw here would kill
-// the whole service worker.
-let managementWatched = false;
-function watchManagement(): void {
-  const m = api.management;
-  if (managementWatched || !m?.onInstalled || !m.onUninstalled || !m.onEnabled || !m.onDisabled) return;
-  m.onInstalled.addListener(markDirty);
-  m.onUninstalled.addListener(markDirty);
-  m.onEnabled.addListener(markDirty);
-  m.onDisabled.addListener(markDirty);
-  managementWatched = true;
+// --- Extensions and bookmarks (optional permissions) ------------------------------------
+// Their events only exist once the permission is granted. Chrome always exposes
+// `chrome.management` (getSelf, uninstallSelf) but without its events, so check the events
+// themselves: a throw here would kill the whole service worker.
+type ChangeEvent = { addListener(callback: () => void): void } | undefined;
+const watched = new Set<string>();
+
+/** Listen to `required` (all must exist) plus `extra` (whichever exist), once per `key`. */
+function watchOnce(key: string, required: ChangeEvent[], extra: ChangeEvent[] = []): void {
+  if (watched.has(key) || required.some((event) => !event)) return;
+  for (const event of [...required, ...extra]) event?.addListener(markDirty);
+  watched.add(key);
 }
-watchManagement();
+
+function watchOptionalApis(): void {
+  const m = api.management;
+  watchOnce('management', [m?.onInstalled, m?.onUninstalled, m?.onEnabled, m?.onDisabled]);
+  const b = api.bookmarks;
+  // onChildrenReordered is Chrome-only.
+  watchOnce('bookmarks', [b?.onCreated, b?.onRemoved, b?.onChanged, b?.onMoved], [b?.onChildrenReordered]);
+}
+watchOptionalApis();
 api.permissions.onAdded.addListener(() => {
-  watchManagement();
+  watchOptionalApis();
   markDirty();
 });
 api.permissions.onRemoved.addListener(markDirty);

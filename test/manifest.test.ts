@@ -11,7 +11,7 @@ describe('manifest', () => {
 
   it('keeps required permissions minimal; sensitive ones stay optional', () => {
     expect([...manifest.permissions].sort()).toEqual(['alarms', 'storage', 'tabs']);
-    expect(manifest.optional_permissions).toContain('management');
+    expect(manifest.optional_permissions).toEqual(['management', 'bookmarks']);
     expect(manifest).not.toHaveProperty('host_permissions');
   });
 
@@ -21,8 +21,8 @@ describe('manifest', () => {
     expect(parseFloat(gecko.strict_min_version)).toBeGreaterThanOrEqual(142);
     // Tab URLs leave the browser (encrypted) for the user's gist: core feature, so required.
     expect(gecko.data_collection_permissions.required).toEqual(['browsingActivity']);
-    // The extensions list is opt-in, requested together with `management`.
-    expect(gecko.data_collection_permissions.optional).toEqual(['technicalAndInteraction']);
+    // The extensions list and the bookmarks are opt-in, requested with `management` / `bookmarks`.
+    expect(gecko.data_collection_permissions.optional).toEqual(['technicalAndInteraction', 'bookmarksInfo']);
   });
 
   it('has a package version in semver form (copied into the built manifest)', () => {

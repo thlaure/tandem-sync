@@ -1,4 +1,4 @@
-import { api, detectBrowser } from '../lib/browser';
+import { api, bookmarksPermission, detectBrowser } from '../lib/browser';
 import { browserLabel, shortHost, timeAgo } from '../lib/format';
 import { isStale } from '../lib/open';
 import { countTabs, type Snapshot, type TabSnap } from '../lib/snapshot';
@@ -8,6 +8,8 @@ import { initTheme } from '../lib/theme';
 import { localizePage, t, tn } from '../lib/i18n';
 import { diffExtensions, EMPTY_PREFS, sourceKey, type ExtensionPrefs, type MissingExtension } from '../lib/extensions';
 import type { RemoteDevice } from '../lib/sync';
+import { countLinks, isFolder, searchBookmarks, type BookmarkItem, type BookmarkLink, type RootKind } from '../lib/bookmarks';
+import { copyBookmark } from '../background/bookmarks';
 
 initTheme();
 localizePage();
@@ -21,6 +23,8 @@ let state: Partial<Pick<LocalState, (typeof STATE_KEYS)[number]>> = {};
 /** Set when the background service worker did not answer a "sync now" request. */
 let backgroundError = false;
 let busy = false;
+/** This browser granted the `bookmarks` permission, so remote bookmarks can be copied here. */
+let canCopyBookmarks = false;
 /** Open/closed state of <details> sections, kept across re-renders (filter typing, live updates). */
 const openState = new Map<string, boolean>();
 
@@ -153,7 +157,117 @@ function renderSnapshot(snapshot: Snapshot, query: string, own: boolean): Node[]
   if (shown === 0) nodes.push(el('p', { className: 'muted', text: t(query ? 'noTabMatch' : 'noSyncableTabs') }));
 
   nodes.push(renderExtensions(snapshot, keyPrefix, own));
+  nodes.push(renderBookmarks(snapshot, keyPrefix, own, query));
   return nodes;
+}
+
+const ROOT_LABEL: Record<RootKind, () => string> = {
+  toolbar: () => t('rootToolbar'),
+  menu: () => t('rootMenu'),
+  other: () => t('rootOther'),
+  mobile: () => t('rootMobile'),
+};
+
+/** A <details> whose content is built on first open: a device can share thousands of bookmarks. */
+function lazySection(key: string, summary: string | Node, fill: () => Node[], defaultOpen = false): HTMLDetailsElement {
+  const details = section(key, summary, defaultOpen);
+  let filled = false;
+  const ensure = () => {
+    if (filled || !details.open) return;
+    filled = true;
+    details.append(...fill());
+  };
+  details.addEventListener('toggle', ensure);
+  ensure();
+  return details;
+}
+
+/** "+ add here": copy a remote bookmark or folder into this browser (only creates, never edits). */
+function copyButton(item: BookmarkItem): HTMLButtonElement {
+  const button = smallButton(
+    t('bookmarkCopy'),
+    t('bookmarkCopyTitle'),
+    () => {
+      button.disabled = true;
+      copyBookmark(item).then(
+        (result) => {
+          button.textContent = result === 'exists' ? t('bookmarkExists') : t('bookmarkAdded');
+        },
+        (err: unknown) => {
+          button.disabled = false;
+          button.title = t('bookmarkCopyFailed', err instanceof Error ? err.message : String(err));
+        },
+      );
+    },
+    'inline bm-copy',
+  );
+  return button;
+}
+
+/** Bookmark row: click opens it here, like a remote tab (Ctrl/Cmd/middle-click: in the background). */
+function renderBookmarkLink(link: BookmarkLink, detail: string): HTMLLIElement {
+  const li = renderTab({ url: link.url, title: link.title, pinned: false }, false);
+  li.classList.add('bookmark');
+  li.querySelector('.host')!.textContent = detail;
+  if (canCopyBookmarks) {
+    const button = copyButton(link);
+    // The row opens the link on click: keep the button's own click from reaching it.
+    button.addEventListener('click', (event) => event.stopPropagation());
+    li.append(button);
+  }
+  return li;
+}
+
+function renderBookmarkItems(items: readonly BookmarkItem[], key: string): HTMLUListElement {
+  return el(
+    'ul',
+    { className: 'tabs' },
+    ...items.map((item, i) => {
+      if (!isFolder(item)) return renderBookmarkLink(item, shortHost(item.url));
+      const summary = el('summary', {}, el('span', { text: `${item.title} (${countLinks(item.children)})` }));
+      if (canCopyBookmarks) {
+        const button = copyButton(item);
+        button.addEventListener('click', (event) => {
+          event.preventDefault(); // don't toggle the <details>
+          event.stopPropagation();
+        });
+        summary.append(button);
+      }
+      const childKey = `${key}-${i}`;
+      return el('li', { className: 'folder' }, lazySection(childKey, summary, () => [renderBookmarkItems(item.children, childKey)]));
+    }),
+  );
+}
+
+function renderBookmarks(snapshot: Snapshot, keyPrefix: string, own: boolean, query: string): Node {
+  const bookmarks = snapshot.bookmarks;
+  if (!bookmarks) {
+    if (!own) return document.createDocumentFragment();
+    return el('p', { className: 'muted extensions-off' }, document.createTextNode(`${t('bookmarksNotSynced')} `), optionsLink(t('enableInSettings')));
+  }
+  const truncated = bookmarks.truncated ? el('p', { className: 'muted', text: t('bookmarksTruncated') }) : null;
+  if (own) {
+    const note = el('p', { className: 'muted extensions-off', text: tn('bookmarksShared', bookmarks.count) });
+    return truncated ? el('div', {}, note, truncated) : note;
+  }
+
+  if (query) {
+    // Filtering: flat list of matches, with their folder path instead of the host.
+    const matches = searchBookmarks(bookmarks, query);
+    if (matches.length === 0) return document.createDocumentFragment();
+    const details = section(`${keyPrefix}-bookmarks-search`, t('bookmarksCount', matches.length), true);
+    details.append(el('ul', { className: 'tabs' }, ...matches.map((m) => renderBookmarkLink(m.link, m.path.join(' › ') || shortHost(m.link.url)))));
+    return details;
+  }
+
+  return lazySection(`${keyPrefix}-bookmarks`, t('bookmarksCount', bookmarks.count), () => {
+    const nodes: Node[] = bookmarks.roots.map((root) => {
+      const key = `${keyPrefix}-bm-${root.kind}`;
+      return lazySection(key, `${ROOT_LABEL[root.kind]()} (${countLinks(root.children)})`, () => [renderBookmarkItems(root.children, key)], bookmarks.roots.length === 1);
+    });
+    if (truncated) nodes.push(truncated);
+    return [el('div', { className: 'bookmark-roots' }, ...nodes)];
+  });
 }
 
 function renderExtensions(snapshot: Snapshot, keyPrefix: string, own: boolean): Node {
@@ -342,7 +456,7 @@ function renderStatus(): void {
 }
 
 async function load(): Promise<void> {
-  state = await getLocal(...STATE_KEYS);
+  [state, canCopyBookmarks] = await Promise.all([getLocal(...STATE_KEYS), api.permissions.contains(bookmarksPermission())]);
   render();
   renderStatus();
 }

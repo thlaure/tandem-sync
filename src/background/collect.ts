@@ -1,5 +1,6 @@
 /** Glue between browser APIs and the pure snapshot builder. */
-import { api, detectBrowser, extensionsPermission, type BrowserFamily } from '../lib/browser';
+import { api, bookmarksPermission, detectBrowser, extensionsPermission, type BrowserFamily } from '../lib/browser';
+import type { RawBookmarkNode } from '../lib/bookmarks';
 import { compileExclusions } from '../lib/exclusions';
 import { defaultDeviceName } from '../lib/format';
 import { buildSnapshot, hashSnapshot, type RawExtension, type Snapshot } from '../lib/snapshot';
@@ -32,6 +33,13 @@ async function getExtensions(): Promise<RawExtension[] | null> {
   return api.management.getAll();
 }
 
+/** Bookmark tree, or `null` if the optional `bookmarks` permission is not granted. */
+async function getBookmarks(): Promise<RawBookmarkNode[] | null> {
+  const granted = await api.permissions.contains(bookmarksPermission());
+  if (!granted || !api.bookmarks) return null;
+  return api.bookmarks.getTree();
+}
+
 export interface CollectResult {
   snapshot: Snapshot;
   hash: string;
@@ -41,11 +49,12 @@ export interface CollectResult {
 /** Build the current snapshot; persist it only if its content changed. */
 export async function collectAndStore(): Promise<CollectResult> {
   const browser = detectBrowser();
-  const [settings, deviceId, windows, extensions] = await Promise.all([
+  const [settings, deviceId, windows, extensions, bookmarks] = await Promise.all([
     getSettings(),
     getDeviceId(),
     api.windows.getAll({ populate: true, windowTypes: ['normal'] }),
     getExtensions(),
+    getBookmarks(),
   ]);
 
   const snapshot = buildSnapshot({
@@ -53,6 +62,7 @@ export async function collectAndStore(): Promise<CollectResult> {
     browser,
     windows,
     extensions,
+    bookmarks,
     selfId: api.runtime.id,
     isExcluded: compileExclusions(settings.exclusions),
     now: Date.now(),

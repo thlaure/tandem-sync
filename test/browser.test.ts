@@ -27,3 +27,11 @@ describe('extensionsPermission', () => {
     expect(extensionsPermission('firefox')).toEqual({ permissions: ['management'], data_collection: ['technicalAndInteraction'] });
   });
 });
+
+describe('bookmarksPermission', () => {
+  it('adds the Firefox bookmarks data-collection consent only on Firefox', async () => {
+    const { bookmarksPermission } = await import('../src/lib/browser');
+    expect(bookmarksPermission('chrome')).toEqual({ permissions: ['bookmarks'] });
+    expect(bookmarksPermission('firefox')).toEqual({ permissions: ['bookmarks'], data_collection: ['bookmarksInfo'] });
+  });
+});

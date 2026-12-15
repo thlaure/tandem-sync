@@ -4,7 +4,7 @@
     "description": "Extension name, max 45 characters. Keep 'Tandem Sync' untranslated."
   },
   "extDescription": {
-    "message": "Synchronise les onglets ouverts et les extensions entre Chrome et Firefox. Chiffré de bout en bout, sans serveur."
+    "message": "Synchronise onglets, favoris et extensions entre Chrome et Firefox. Chiffré de bout en bout, sans serveur."
   },
   "refreshNow": {
     "message": "Synchroniser"
@@ -13,7 +13,7 @@
     "message": "Paramètres"
   },
   "filterPlaceholder": {
-    "message": "Filtrer les onglets…"
+    "message": "Filtrer onglets et favoris…"
   },
   "filterLabel": {
     "message": "Filtrer les onglets"
@@ -464,5 +464,59 @@
   },
   "backgroundDown": {
     "message": "Le service d'arrière-plan de l'extension n'a pas répondu. Ouvrez chrome://extensions, puis cliquez sur la flèche de rechargement de la carte Tandem Sync."
+  },
+  "bookmarksCount": {
+    "message": "Favoris ({0})"
+  },
+  "bookmarksNotSynced": {
+    "message": "Les favoris ne sont pas synchronisés."
+  },
+  "bookmarksShared_one": {
+    "message": "{0} favori partagé avec vos autres appareils"
+  },
+  "bookmarksShared_other": {
+    "message": "{0} favoris partagés avec vos autres appareils"
+  },
+  "bookmarksTruncated": {
+    "message": "Certains favoris ont été laissés de côté : la limite pour un appareil est atteinte."
+  },
+  "rootToolbar": {
+    "message": "Barre de favoris"
+  },
+  "rootMenu": {
+    "message": "Menu des favoris"
+  },
+  "rootOther": {
+    "message": "Autres favoris"
+  },
+  "rootMobile": {
+    "message": "Favoris sur mobile"
+  },
+  "bookmarkCopy": {
+    "message": "+ ajouter ici"
+  },
+  "bookmarkCopyTitle": {
+    "message": "Copier dans les Autres favoris de ce navigateur"
+  },
+  "bookmarkAdded": {
+    "message": "✓ ajouté"
+  },
+  "bookmarkExists": {
+    "message": "déjà présent"
+  },
+  "bookmarkCopyFailed": {
+    "message": "Échec de la copie : {0}"
+  },
+  "includeBookmarks": {
+    "message": "Inclure mes favoris"
+  },
+  "includeBookmarksHint": {
+    "message": "Demande l'autorisation de lire vos favoris. Vos autres appareils peuvent alors les parcourir, les ouvrir et en copier dans leurs propres favoris. Tandem Sync ne modifie ni ne supprime jamais vos favoris existants."
+  },
+  "bookmarksOn": {
+    "message": "Les favoris seront synchronisés."
+  },
+  "bookmarksOffDone": {
+    "message": "Les favoris ne seront plus synchronisés."
   }
 }

@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <b>Your open tabs and installed extensions, across Chrome and Firefox.</b><br />
+  <b>Your open tabs, bookmarks and installed extensions, across Chrome and Firefox.</b><br />
   End-to-end encrypted · stored in your own GitHub Gist · no server, no account, no tracking.
 </p>
 
@@ -34,12 +34,13 @@
 | <img src="store/screenshots/1-tabs.png" alt="Tabs of other devices in the popup" /> | <img src="store/screenshots/2-extensions.png" alt="Extensions missing on this device" /> |
 
 - **See every device's tabs** in one popup: Chrome on the work laptop, Firefox at home. Filter them, open one, or reopen a whole window (pinned tabs kept, the rest loaded lazily).
+- **Browse every device's bookmarks** (opt-in): search them, open one, or copy a link or a whole folder into this browser's *Other bookmarks*. Your own bookmarks are never changed or deleted.
 - **Find missing extensions**: what is installed on your other browsers but not here, with a link to the right store page. Chrome and Firefox builds of the same extension are matched by name; ignore or link the ones that don't match.
 - **Private by design**: AES-256-GCM, key derived from your passphrase on your device. GitHub only ever stores ciphertext.
 - **Terminal-flavoured UI**: [Tokyo Night](https://github.com/folke/tokyonight.nvim) dark and light themes, monospace, keyboard friendly. Feels at home on an [Omarchy](https://omarchy.org) desktop, works everywhere.
 - **Small**: ~32 KB packed, zero runtime dependencies, no remote code. English and French.
 
-> Tandem Sync is a *read-only view* of your other devices. It never closes or mirrors tabs, and never installs extensions on its own.
+> Tandem Sync is a *read-only view* of your other devices. It never closes or mirrors tabs, never edits your bookmarks, and never installs extensions on its own.
 
 ## ❯ Install
 
@@ -106,7 +107,7 @@ The token and the key derived from the passphrase stay in the browser's local st
 
 - Nothing is sent anywhere except **your own gist**, through `api.github.com`, with **your token**. There is no Tandem Sync server.
 - Private windows, browser pages and sites you exclude (`*.bank.com`) are never part of a snapshot.
-- Optional permissions are requested only when needed: `management` (extension list) and `api.github.com` (sync).
+- Optional permissions are requested only when needed: `management` (extension list), `bookmarks` (bookmarks) and `api.github.com` (sync).
 - Full policy: [PRIVACY.md](PRIVACY.md). Found a vulnerability? See [SECURITY.md](SECURITY.md).
 
 ## ❯ Develop

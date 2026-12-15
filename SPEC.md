@@ -17,7 +17,7 @@ A minimal, lightweight WebExtension for Chrome and Firefox that syncs **open tab
 ## 2. Non-goals (v1)
 
 - Live **mirroring** of tabs (closing a tab on A closes it on B). v1 is a "tabs from other devices" view, like Firefox Sync.
-- Syncing history, bookmarks, passwords, cookies, or extension **settings/data** (browsers don't expose other extensions' storage).
+- Syncing history, passwords, cookies, or extension **settings/data** (browsers don't expose other extensions' storage).
 - Installing extensions silently. Browsers forbid it; we open the store page instead.
 - Safari, mobile browsers (Firefox Android maybe later).
 - Hosting a backend service.
@@ -221,6 +221,16 @@ Compression via native `CompressionStream('gzip')` (no deps).
 3. **Sync model: devices view** (read-only "tabs from other devices"), the simplest option. Two-way mirroring is out of scope.
 4. **Distribution: public on Chrome Web Store + addons.mozilla.org.** → Needs a privacy policy, a store listing, and permissions kept minimal. Chrome Web Store charges a one-time $5 developer fee; AMO is free.
 5. **Synced tabs are shown in the extension popup only for v1.** The native bookmarks mirror is a future feature (§12).
+
+## 11b. Bookmarks devices view (v1.1, opt-in)
+
+Each device can add its bookmarks to its snapshot, so other devices can browse them in the popup, like tabs.
+
+- **Opt-in**: optional `bookmarks` permission (Firefox: optional data consent `bookmarksInfo`), toggled with "Include my bookmarks" in the settings. Off by default.
+- **Read-only, one-way**: no merge, no conflict handling. The only write is the user clicking "+ add here" on a remote bookmark or folder, which copies it under *Other bookmarks* (skipped if the URL is already bookmarked anywhere).
+- **Model**: roots mapped to `toolbar` / `menu` / `other` / `mobile` (Chrome `folderType`, Firefox root ids), same-kind roots merged, managed bookmarks skipped, only `http(s)` links, exclusions applied, at most 5,000 links (`truncated` flag).
+- **Size guard**: if the encrypted device file would exceed ~900 KB (GitHub truncates gist files over 1 MB), the bookmark tree is dropped and only the count is kept.
+- **Popup**: lazy-rendered folder tree per device; the filter box also searches bookmarks (title or URL) and shows the folder path.
 
 ## 12. Future feature: bookmarks folder mirror (post-v1, opt-in)
 

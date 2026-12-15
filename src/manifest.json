@@ -36,7 +36,8 @@
     "alarms"
   ],
   "optional_permissions": [
-    "management"
+    "management",
+    "bookmarks"
   ],
   "optional_host_permissions": [
     "https://api.github.com/*"
@@ -51,7 +52,8 @@
           "browsingActivity"
         ],
         "optional": [
-          "technicalAndInteraction"
+          "technicalAndInteraction",
+          "bookmarksInfo"
         ]
       }
     }

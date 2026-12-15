@@ -4,7 +4,7 @@
     "description": "Extension name, max 45 characters. Keep 'Tandem Sync' untranslated."
   },
   "extDescription": {
-    "message": "Sync open tabs and installed extensions between Chrome and Firefox. End-to-end encrypted, no server."
+    "message": "Sync open tabs, bookmarks and extensions between Chrome and Firefox. End-to-end encrypted, no server."
   },
   "refreshNow": {
     "message": "Sync now"
@@ -13,7 +13,7 @@
     "message": "Settings"
   },
   "filterPlaceholder": {
-    "message": "Filter tabs…"
+    "message": "Filter tabs and bookmarks…"
   },
   "filterLabel": {
     "message": "Filter tabs"
@@ -464,5 +464,59 @@
   },
   "backgroundDown": {
     "message": "The extension's background service did not answer. Open chrome://extensions, then click the reload arrow on the Tandem Sync card."
+  },
+  "bookmarksCount": {
+    "message": "Bookmarks ({0})"
+  },
+  "bookmarksNotSynced": {
+    "message": "Bookmarks are not synced."
+  },
+  "bookmarksShared_one": {
+    "message": "{0} bookmark shared with your other devices"
+  },
+  "bookmarksShared_other": {
+    "message": "{0} bookmarks shared with your other devices"
+  },
+  "bookmarksTruncated": {
+    "message": "Some bookmarks were left out: the limit for one device was reached."
+  },
+  "rootToolbar": {
+    "message": "Bookmarks bar"
+  },
+  "rootMenu": {
+    "message": "Bookmarks menu"
+  },
+  "rootOther": {
+    "message": "Other bookmarks"
+  },
+  "rootMobile": {
+    "message": "Mobile bookmarks"
+  },
+  "bookmarkCopy": {
+    "message": "+ add here"
+  },
+  "bookmarkCopyTitle": {
+    "message": "Copy into this browser's Other bookmarks"
+  },
+  "bookmarkAdded": {
+    "message": "✓ added"
+  },
+  "bookmarkExists": {
+    "message": "already here"
+  },
+  "bookmarkCopyFailed": {
+    "message": "Copy failed: {0}"
+  },
+  "includeBookmarks": {
+    "message": "Include my bookmarks"
+  },
+  "includeBookmarksHint": {
+    "message": "Asks for permission to read your bookmarks. Your other devices can then browse and open them, and copy one into their own bookmarks. Tandem Sync never changes or deletes your existing bookmarks."
+  },
+  "bookmarksOn": {
+    "message": "Bookmarks will be synced."
+  },
+  "bookmarksOffDone": {
+    "message": "Bookmarks will no longer be synced."
   }
 }
