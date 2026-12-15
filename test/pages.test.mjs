@@ -344,3 +344,18 @@ it('handles a failed refresh and an already-saved bookmark without duplicating i
   expect($('.bm-copy').textContent).toContain('already here');
   expect(api.bookmarks.create).not.toHaveBeenCalled();
 });
+
+it('offers support links without embedding third-party content or sending a referrer', async () => {
+  await page('options');
+  const footer = $('.support');
+  expect(footer.textContent).toContain('Support development');
+  const links = [...footer.querySelectorAll('a')];
+  expect(links.map((link) => link.href)).toEqual(['https://github.com/sponsors/thlaure', 'https://ko-fi.com/thomaslaure']);
+  for (const link of links) {
+    expect(link.target).toBe('_blank');
+    expect(link.relList.contains('noreferrer')).toBe(true);
+    expect(link.relList.contains('noopener')).toBe(true);
+  }
+  expect(footer.querySelector('[src]')).toBeNull();
+  expect(fetch).not.toHaveBeenCalled();
+});

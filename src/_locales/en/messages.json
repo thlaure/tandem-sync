@@ -1,4 +1,7 @@
 {
+  "supportDevelopment": {
+    "message": "Support development"
+  },
   "extName": {
     "message": "Tandem Sync",
     "description": "Extension name, max 45 characters. Keep 'Tandem Sync' untranslated."

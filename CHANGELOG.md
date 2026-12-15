@@ -8,6 +8,7 @@ Browser stores may publish updates later.
 
 ### Added
 
+- Settings now includes optional links to support development through GitHub Sponsors and Ko-fi.
 - Turn on **Include my bookmarks** to share bookmarks from this browser through encrypted sync.
   Browse and search folders by device, open links, or copy a bookmark or folder into **Other bookmarks**.
   Copying skips existing URLs and leaves existing bookmarks untouched.
