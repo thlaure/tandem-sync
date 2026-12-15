@@ -2,7 +2,7 @@
   "name": "tandem-sync",
   "version": "1.0.0",
   "private": true,
-  "description": "Minimal Chrome/Firefox extension to sync open tabs and installed extensions across browsers.",
+  "description": "Sync open tabs and installed extensions between Chrome and Firefox. End-to-end encrypted, no server.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -22,5 +22,12 @@
     "typescript": "^5.7.0",
     "vitest": "^3.0.0",
     "web-ext": "^8.3.0"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/thlaure/tandem-sync.git"
+  },
+  "homepage": "https://github.com/thlaure/tandem-sync#readme",
+  "bugs": "https://github.com/thlaure/tandem-sync/issues"
 }

@@ -1,0 +1,30 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, what you got instead.
+    validations:
+      required: true
+  - type: input
+    id: browsers
+    attributes:
+      label: Browsers and versions
+      placeholder: Chrome 159 on macOS, Firefox 146 on Linux
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tandem Sync version
+      description: Shown at the bottom of the popup.
+      placeholder: v1.0.0
+  - type: textarea
+    id: errors
+    attributes:
+      label: Errors
+      description: Message shown in the popup or settings, and any console error (never paste your token).
+      render: text

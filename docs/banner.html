@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- README banner (1280×420) and GitHub social preview (1280×640, ?social).
+     Serve the repo root, open /docs/banner.html, screenshot at that viewport size. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --bg:#1a1b26; --bg2:#16161e; --bar:#15161e; --fg:#c0caf5; --dim:#a9b1d6; --muted:#565f89;
+          --blue:#7aa2f7; --cyan:#7dcfff; --magenta:#bb9af7; --green:#9ece6a; --orange:#ff9e64; --border:#414868; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg2); color:var(--fg);
+    font-family:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace; overflow:hidden; }
+  /* waybar-like strip */
+  .bar { height:34px; display:flex; align-items:center; gap:18px; padding:0 18px; background:var(--bar);
+    font-size:13px; color:var(--muted); border-bottom:1px solid #1f2335; }
+  .ws { display:flex; gap:10px; }
+  .ws span { color:var(--muted); }
+  .ws .on { color:var(--blue); }
+  .bar .mid { flex:1; text-align:center; color:var(--dim); }
+  .bar .ok { color:var(--green); }
+  /* tiled window with focused border */
+  .win { position:absolute; inset:48px 14px 14px; border:2px solid var(--blue); background:
+    radial-gradient(ellipse at 75% 30%, #24283b 0%, var(--bg) 60%); display:flex; align-items:center;
+    padding:0 72px; gap:56px; }
+  img { width:132px; height:132px; flex:none; }
+  h1 { margin:0; font-size:56px; letter-spacing:-1px; color:var(--blue); }
+  h1 span { color:var(--magenta); }
+  .tag { margin:14px 0 0; font-size:20px; color:var(--dim); }
+  .prompt { margin-top:22px; font-size:16px; color:var(--muted); }
+  .prompt b { color:var(--green); font-weight:400; }
+  .prompt i { color:var(--cyan); font-style:normal; }
+  .prompt em { color:var(--orange); font-style:normal; }
+  .social .win { padding:0 96px; }
+  .social img { width:168px; height:168px; }
+  .social h1 { font-size:72px; }
+  .social .tag { font-size:24px; }
+  .social .prompt { font-size:19px; }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="ws"><span class="on">●</span><span>2</span><span>3</span><span>4</span></div>
+    <div class="mid">tandem-sync</div>
+    <div class="ok">● synced just now</div>
+    <div>chrome ⇄ firefox</div>
+  </div>
+  <div class="win">
+    <img src="../src/icons/icon-128.png" alt="" />
+    <div>
+      <h1>Tandem <span>Sync</span></h1>
+      <p class="tag">Your tabs and extensions, on every browser.</p>
+      <p class="prompt"><b>❯</b> sync <i>--tabs --extensions</i> <em>--e2e-encrypted</em> --no-server</p>
+    </div>
+  </div>
+  <script>
+    if (new URLSearchParams(location.search).has('social')) document.body.className = 'social';
+  </script>
+</body>
+</html>

@@ -1,8 +1,63 @@
-# Tandem Sync
+<p align="center">
+  <img src="docs/banner.png" alt="Tandem Sync — your tabs and extensions, on every browser" width="100%" />
+</p>
 
-Minimal Chrome/Firefox extension that syncs open tabs and the installed-extensions list across browsers. End-to-end encrypted, no server. See [SPEC.md](SPEC.md) and [ROADMAP.md](ROADMAP.md).
+<p align="center">
+  <a href="https://github.com/thlaure/tandem-sync/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/thlaure/tandem-sync/ci.yml?branch=main&style=flat-square&label=ci&labelColor=1a1b26&color=9ece6a" /></a>
+  <img alt="version" src="https://img.shields.io/github/package-json/v/thlaure/tandem-sync?style=flat-square&label=version&labelColor=1a1b26&color=7aa2f7" />
+  <img alt="Chrome 121+" src="https://img.shields.io/badge/chrome-121%2B-7aa2f7?style=flat-square&labelColor=1a1b26" />
+  <img alt="Firefox 140+" src="https://img.shields.io/badge/firefox-140%2B-ff9e64?style=flat-square&labelColor=1a1b26" />
+  <img alt="Manifest V3" src="https://img.shields.io/badge/manifest-v3-bb9af7?style=flat-square&labelColor=1a1b26" />
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/thlaure/tandem-sync?style=flat-square&labelColor=1a1b26&color=7dcfff" /></a>
+</p>
 
-## Set up sync
+<p align="center">
+  <b>Your open tabs and installed extensions, across Chrome and Firefox.</b><br />
+  End-to-end encrypted · stored in your own GitHub Gist · no server, no account, no tracking.
+</p>
+
+<p align="center">
+  <a href="#-install">Install</a> ·
+  <a href="#-set-up-sync">Set up sync</a> ·
+  <a href="#-how-it-works">How it works</a> ·
+  <a href="#-privacy--security">Privacy</a> ·
+  <a href="#-develop">Develop</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
+</p>
+
+---
+
+## ❯ What it does
+
+|  |  |
+|---|---|
+| <img src="store/screenshots/1-tabs.png" alt="Tabs of other devices in the popup" /> | <img src="store/screenshots/2-extensions.png" alt="Extensions missing on this device" /> |
+
+- **See every device's tabs** in one popup: Chrome on the work laptop, Firefox at home. Filter them, open one, or reopen a whole window (pinned tabs kept, the rest loaded lazily).
+- **Find missing extensions**: what is installed on your other browsers but not here, with a link to the right store page. Chrome and Firefox builds of the same extension are matched by name; ignore or link the ones that don't match.
+- **Private by design**: AES-256-GCM, key derived from your passphrase on your device. GitHub only ever stores ciphertext.
+- **Terminal-flavoured UI**: [Tokyo Night](https://github.com/folke/tokyonight.nvim) dark and light themes, monospace, keyboard friendly. Feels at home on an [Omarchy](https://omarchy.org) desktop, works everywhere.
+- **Small**: ~32 KB packed, zero runtime dependencies, no remote code. English and French.
+
+> Tandem Sync is a *read-only view* of your other devices. It never closes or mirrors tabs, and never installs extensions on its own.
+
+## ❯ Install
+
+Store listings are on the way (Chrome Web Store, addons.mozilla.org). Until then, install from source:
+
+```sh
+git clone https://github.com/thlaure/tandem-sync && cd tandem-sync
+npm ci && npm run build        # → dist/
+```
+
+| Browser | Steps |
+|---------|-------|
+| **Chrome** / Edge / Brave | `chrome://extensions` → enable *Developer mode* → *Load unpacked* → select `dist/` |
+| **Firefox** 140+ | `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → `dist/manifest.json` (removed on restart until the AMO release) |
+
+On first install the settings page opens with a short welcome guide.
+
+## ❯ Set up sync
 
 Tandem Sync stores its data in a private GitHub Gist on your own account. It needs a GitHub token that can only access gists.
 
@@ -14,7 +69,7 @@ Tandem Sync stores its data in a private GitHub Gist on your own account. It nee
 4. **Scopes**: tick **only `gist`**. Leave everything else unticked: the extension needs nothing else, and a token with fewer rights is safer if it ever leaks.
 5. Click **Generate token** and copy it (`ghp_…`). GitHub shows it only once.
 
-Use the same GitHub account (one token, or one token per device) on all your browsers: they find each other through the gist in that account.
+Use the same GitHub account (one token, or one token per device) on all your browsers: they find each other through the gist in that account. The same steps are available in the extension, under *How do I create the token?*
 
 ### 2. Connect each browser
 
@@ -28,52 +83,77 @@ The token and the key derived from the passphrase stay in the browser's local st
 
 **Replacing an expired or revoked token:** settings → **Disconnect this device**, then connect again with the new token and the same passphrase. You can revoke a token at any time in GitHub → *Settings* → *Developer settings* → *Personal access tokens*.
 
-## Develop
+## ❯ How it works
+
+```
+ ┌─ Chrome · work laptop ─┐                              ┌─ Firefox · home ───────┐
+ │ tabs + extensions      │                              │ tabs + extensions      │
+ │   → snapshot (JSON)    │      your private gist       │   → snapshot (JSON)    │
+ │   → gzip               │   ┌──────────────────────┐   │   → gzip               │
+ │   → AES-256-GCM ───────┼──▶│ tandem.json   (salt) │◀──┼─── AES-256-GCM         │
+ │                        │   │ device-<uuid>.json   │   │                        │
+ │ popup ◀── decrypt ◀────┼───│ device-<uuid>.json   │───┼──▶ decrypt ──▶ popup   │
+ └────────────────────────┘   └──────────────────────┘   └────────────────────────┘
+                      api.github.com only · each device writes only its own file
+```
+
+- A snapshot is taken 10 s after tab changes, and every 15 min. It is uploaded only if its content changed (SHA-256), so idle browsers make no writes.
+- Each device writes **only its own file**: no merge, no conflicts. Others are pulled when you open the popup (cheap `304 Not Modified` when nothing changed).
+- Key: PBKDF2-SHA256 (600,000 iterations, per-gist salt) → AES-256-GCM. Each file is bound to its name (AAD), so files cannot be swapped.
+- Details: [SPEC.md](SPEC.md).
+
+## ❯ Privacy & security
+
+- Nothing is sent anywhere except **your own gist**, through `api.github.com`, with **your token**. There is no Tandem Sync server.
+- Private windows, browser pages and sites you exclude (`*.bank.com`) are never part of a snapshot.
+- Optional permissions are requested only when needed: `management` (extension list) and `api.github.com` (sync).
+- Full policy: [PRIVACY.md](PRIVACY.md). Found a vulnerability? See [SECURITY.md](SECURITY.md).
+
+## ❯ Develop
 
 Requires Node 22+.
 
 ```sh
-npm install
-npm run dev            # esbuild watch → dist/
-npm run start:chrome   # launches Chromium/Chrome with dist/ loaded (web-ext)
-npm run start:firefox  # launches Firefox with dist/ loaded (web-ext)
+npm ci
+npm run dev             # esbuild watch → dist/
+npm run start:chrome    # Chromium with dist/ loaded (web-ext; branded Chrome 137+ ignores it, use Load unpacked)
+npm run start:firefox   # Firefox with dist/ loaded (web-ext)
+npm run check           # typecheck + tests + build + web-ext lint
+npm run package         # store zip in artifacts/
+npm run package:source  # source zip of HEAD for the AMO review
 ```
 
-Manual load: Chrome → `chrome://extensions` → Developer mode → *Load unpacked* → `dist/`.
-Firefox → `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → `dist/manifest.json`.
+`web-ext lint` reports one expected warning: `background.service_worker` is unsupported in Firefox. The manifest declares both `service_worker` (Chrome) and `scripts` (Firefox) on purpose.
 
-## Check
-
-```sh
-npm run check   # typecheck + tests + build + web-ext lint
-npm run package        # zip in artifacts/ for store upload
-npm run package:source # source zip of HEAD for the AMO review
-```
-
-Store texts, permission justifications and the submission checklist: [store/LISTING.md](store/LISTING.md). Privacy policy: [PRIVACY.md](PRIVACY.md).
-
-`web-ext lint` reports one expected warning: `background.service_worker` is unsupported in Firefox. The manifest declares both `service_worker` (used by Chrome) and `scripts` (used by Firefox) on purpose.
-
-## Layout
-
-```
-src/
-  manifest.json        MV3, single manifest for Chrome + Firefox
-  lib/browser.ts       `browser ?? chrome` API handle, browser detection
-  background/          service worker (Chrome) / event page (Firefox)
-  popup/  options/     UI pages (plain HTML + TS)
-  icons/               generated by scripts/make-icons.py
-  _locales/{en,fr}/    UI strings (see lib/i18n.ts; test/i18n.test.ts checks both catalogs)
-scripts/build.mjs      esbuild bundle + static copy; version taken from package.json
-test/                  Vitest unit tests
-```
-
-## Demo
-
-`demo/` runs the built pages in a normal web page with a fake `chrome.*` API and sample data (no extension install needed):
+**Demo without installing.** `demo/` runs the built pages in a normal web page with a fake `chrome.*` API and sample data:
 
 ```sh
 npm run build && python3 scripts/make-demo.py
 python3 -m http.server 5179 --bind 127.0.0.1
 # http://127.0.0.1:5179/demo/popup.html   (?sync=off|error, ?theme=light|dark, ?lang=fr)
 ```
+
+<details>
+<summary><b>Project layout</b></summary>
+
+```
+src/
+  manifest.json        MV3, single manifest for Chrome + Firefox
+  lib/                 pure logic: snapshot, crypto, sync, gist remote, extensions diff, i18n
+  background/          service worker (Chrome) / event page (Firefox)
+  popup/  options/     UI pages (plain HTML + TS, no framework)
+  _locales/{en,fr}/    UI strings (test/i18n.test.ts keeps both catalogs in sync)
+  icons/               generated by scripts/make-icons.py
+scripts/build.mjs      esbuild bundle + static copy; version from package.json
+test/                  Vitest unit tests
+store/                 store listing texts, screenshots, promo tile
+docs/                  README banner and social preview (docs/banner.html)
+```
+
+</details>
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## ❯ License
+
+[MIT](LICENSE) © Thomas Laure
