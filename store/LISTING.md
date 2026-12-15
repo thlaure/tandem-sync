@@ -114,7 +114,7 @@ Show the user the open tabs and installed extensions of their other browsers (Ch
 - [x] `LICENSE` (MIT).
 - [x] Automated checks on the built packages: Chrome for Testing and Firefox (`npm run smoke`, run by CI on every push), 0 lint warnings, reproducible source build.
 - [ ] Test by hand with two real browsers: connect both with the same token and passphrase, open a remote tab and a whole window, enable extensions (Firefox shows the data-collection consent), export/import.
-- [ ] Tag `v1.0.0` on `main`, then `npm run package` and `npm run package:source` from the tag.
+- [x] Tag `v1.0.0` on `main`, then `npm run package` and `npm run package:source` from the tag.
 - [ ] CWS: one-time developer registration fee (US$5), upload `tandem-sync-chrome-1.0.0.zip`, fill the listing (EN + FR), privacy tab, screenshots, promo tile. Review usually takes a few days.
-- [ ] AMO: upload `tandem-sync-firefox-1.0.0.zip`, choose "On this site", desktop only, upload the source zip, reviewer notes, listing (EN + FR), screenshots.
+- [x] AMO: submitted 2026-12-15 with `web-ext sign --channel listed` (package, source zip, listing EN + FR, desktop only, reviewer notes), then privacy policy, icon and screenshots through the AMO API. Waiting for review: https://addons.mozilla.org/en-US/developers/addon/tandem-sync/versions
 - [ ] After approval: put the store links in README.
