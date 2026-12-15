@@ -57,8 +57,10 @@ jobs:
       - name: Move Unreleased notes into the proposed version
         if: steps.release.outputs.prs_created == 'true'
         env:
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          RELEASE_PR: ${{ steps.release.outputs.pr }}
         run: |
+          # Step environment expressions can be evaluated even when the action was skipped.
+          BRANCH=$(jq -er '.headBranchName' <<< "$RELEASE_PR")
           [[ "$BRANCH" == release-please--* ]]
           git fetch origin "refs/heads/$BRANCH"
           head=$(git rev-parse FETCH_HEAD)
