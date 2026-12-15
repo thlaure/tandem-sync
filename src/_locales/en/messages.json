@@ -1,0 +1,432 @@
+{
+  "extName": {
+    "message": "Tandem Sync",
+    "description": "Extension name, max 45 characters. Keep 'Tandem Sync' untranslated."
+  },
+  "extDescription": {
+    "message": "Sync open tabs and installed extensions between Chrome and Firefox. End-to-end encrypted, no server."
+  },
+  "refreshNow": {
+    "message": "Refresh now"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "filterPlaceholder": {
+    "message": "Filter tabs…"
+  },
+  "filterLabel": {
+    "message": "Filter tabs"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "tabSwitchTo": {
+    "message": "Switch to {0}"
+  },
+  "tabOpen": {
+    "message": "Open {0}"
+  },
+  "pinned": {
+    "message": "Pinned"
+  },
+  "openAll": {
+    "message": "open all"
+  },
+  "openAllTitle": {
+    "message": "Open these tabs in a new window"
+  },
+  "remove": {
+    "message": "remove"
+  },
+  "removeConfirm": {
+    "message": "sure?"
+  },
+  "removeTitle": {
+    "message": "Delete this device from the sync gist"
+  },
+  "tabCount_one": {
+    "message": "{0} tab"
+  },
+  "tabCount_other": {
+    "message": "{0} tabs"
+  },
+  "deviceChanged": {
+    "message": "changed {0}"
+  },
+  "deviceUpdated": {
+    "message": "updated {0}"
+  },
+  "stale": {
+    "message": "stale"
+  },
+  "thisDeviceName": {
+    "message": "{0} (this device)"
+  },
+  "windowLabel": {
+    "message": "Window {0}"
+  },
+  "windowCurrent": {
+    "message": "current"
+  },
+  "noTabMatch": {
+    "message": "No tab matches."
+  },
+  "noSyncableTabs": {
+    "message": "No syncable tabs."
+  },
+  "extensionsNotSynced": {
+    "message": "Extensions are not synced."
+  },
+  "enableInSettings": {
+    "message": "Enable in settings"
+  },
+  "extensionsCount": {
+    "message": "Extensions ({0})"
+  },
+  "extensionDisabled": {
+    "message": "{0} (disabled)"
+  },
+  "syncOff": {
+    "message": "Sync is off."
+  },
+  "setUpSync": {
+    "message": "Set up sync"
+  },
+  "syncOffEnd": {
+    "message": "to see your other devices."
+  },
+  "syncFailed": {
+    "message": "Sync failed: {0}"
+  },
+  "unknownDevice": {
+    "message": "Unknown device ({0})"
+  },
+  "otherDevices": {
+    "message": "Other devices"
+  },
+  "thisDevice": {
+    "message": "This device"
+  },
+  "noOtherDevice": {
+    "message": "No other device yet. Install Tandem Sync on another browser and connect it with the same token and passphrase."
+  },
+  "noSnapshot": {
+    "message": "No snapshot yet. Click ⟳ to take one."
+  },
+  "statusOff": {
+    "message": "○ sync off"
+  },
+  "statusError": {
+    "message": "● sync error"
+  },
+  "statusSynced": {
+    "message": "● synced"
+  },
+  "statusSyncedAgo": {
+    "message": "● synced {0}"
+  },
+  "extensionsTitle": {
+    "message": "Extensions"
+  },
+  "extCompareHint": {
+    "message": "Compare with your other devices:"
+  },
+  "extEnable": {
+    "message": "enable extensions"
+  },
+  "extNothingMissing": {
+    "message": "✓ Nothing missing here."
+  },
+  "extMissing_one": {
+    "message": "{0} missing here"
+  },
+  "extMissing_other": {
+    "message": "{0} missing here"
+  },
+  "extIgnored_one": {
+    "message": "{0} ignored"
+  },
+  "extIgnored_other": {
+    "message": "{0} ignored"
+  },
+  "extOnlyHere_one": {
+    "message": "{0} only on this device"
+  },
+  "extOnlyHere_other": {
+    "message": "{0} only on this device"
+  },
+  "extOn": {
+    "message": "On {0}"
+  },
+  "extUnignore": {
+    "message": "unignore"
+  },
+  "extUnignoreTitle": {
+    "message": "Report it as missing again"
+  },
+  "extIgnore": {
+    "message": "ignore"
+  },
+  "extIgnoreTitle": {
+    "message": "Don't report it as missing on this device"
+  },
+  "extSameAs": {
+    "message": "same as…"
+  },
+  "extSameAsTitle": {
+    "message": "Already installed here under another name?"
+  },
+  "extGet": {
+    "message": "get"
+  },
+  "extGetTitle": {
+    "message": "Open its store page ({0})"
+  },
+  "extSearch": {
+    "message": "search"
+  },
+  "extSearchTitle": {
+    "message": "Not in this browser's store under the same id: search for it ({0})"
+  },
+  "timeJustNow": {
+    "message": "just now"
+  },
+  "timeMinutes": {
+    "message": "{0} min ago"
+  },
+  "timeHours": {
+    "message": "{0} h ago"
+  },
+  "timeDays": {
+    "message": "{0} d ago"
+  },
+  "browserOther": {
+    "message": "Browser"
+  },
+  "deviceDefaultName": {
+    "message": "{0} on {1}"
+  },
+  "optionsTitle": {
+    "message": "Tandem Sync — Settings"
+  },
+  "generalTitle": {
+    "message": "General"
+  },
+  "deviceNameLabel": {
+    "message": "Device name"
+  },
+  "deviceNameHint": {
+    "message": "Shown on your other devices. Leave empty for the default."
+  },
+  "exclusionsLabel": {
+    "message": "Never sync these sites"
+  },
+  "exclusionsHint": {
+    "message": "One pattern per line, * = anything. Without :// the pattern matches the site's domain. Browser pages (settings, new tab, local files) and private windows are never synced."
+  },
+  "themeLabel": {
+    "message": "Theme"
+  },
+  "themeSystem": {
+    "message": "System (follow OS)"
+  },
+  "themeDark": {
+    "message": "Dark — Tokyo Night"
+  },
+  "themeLight": {
+    "message": "Light — Tokyo Night Day"
+  },
+  "includeExtensions": {
+    "message": "Include my installed extensions"
+  },
+  "includeExtensionsHint": {
+    "message": "Asks for permission to read your list of extensions (names and versions only). The popup then shows which extensions from your other devices are missing here."
+  },
+  "extPrefsCount": {
+    "message": "Ignored: {0}, linked: {1} ·"
+  },
+  "reset": {
+    "message": "reset"
+  },
+  "extensionsOn": {
+    "message": "Extensions will be synced."
+  },
+  "extensionsOffDone": {
+    "message": "Extensions will no longer be synced."
+  },
+  "permissionUnchanged": {
+    "message": "Permission not changed."
+  },
+  "save": {
+    "message": "Save"
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "syncTitle": {
+    "message": "Sync with your other devices"
+  },
+  "connectedTo": {
+    "message": "Connected to your"
+  },
+  "gistLink": {
+    "message": "private sync gist"
+  },
+  "syncNow": {
+    "message": "Sync now"
+  },
+  "disconnect": {
+    "message": "Disconnect this device"
+  },
+  "setupIntro1": {
+    "message": "Tabs are stored encrypted in a private"
+  },
+  "setupIntro2": {
+    "message": "on your own account. GitHub only sees encrypted data."
+  },
+  "tokenLabel": {
+    "message": "GitHub token"
+  },
+  "createToken": {
+    "message": "Create a token"
+  },
+  "tokenHint": {
+    "message": "with only the \"gist\" scope, then paste it here. Use the same GitHub account on every device."
+  },
+  "passphraseLabel": {
+    "message": "Passphrase"
+  },
+  "passphrase2Label": {
+    "message": "Repeat passphrase"
+  },
+  "passphraseHint": {
+    "message": "At least 10 characters, the same on all your devices. It never leaves this device and cannot be recovered: if you forget it, set up sync again with a new one."
+  },
+  "connect": {
+    "message": "Connect"
+  },
+  "setupLooking": {
+    "message": "Looking for your sync gist…"
+  },
+  "setupFound": {
+    "message": "Found it. Checking passphrase…"
+  },
+  "setupCreating": {
+    "message": "Creating your private sync gist…"
+  },
+  "errMetaMissing": {
+    "message": "The sync gist is missing {0}. Delete it on GitHub and connect again."
+  },
+  "errPassphraseShort": {
+    "message": "The passphrase must have at least {0} characters."
+  },
+  "errPassphraseMismatch": {
+    "message": "The two passphrases don't match."
+  },
+  "errHostPermission": {
+    "message": "Tandem Sync needs access to api.github.com to sync."
+  },
+  "syncing": {
+    "message": "Syncing…"
+  },
+  "disconnectConfirm": {
+    "message": "Disconnect this device?\n\nIts tabs are removed from the sync gist. Your other devices are not affected."
+  },
+  "otherDevicesCount_one": {
+    "message": "{0} other device"
+  },
+  "otherDevicesCount_other": {
+    "message": "{0} other devices"
+  },
+  "lastUpload": {
+    "message": "last upload {0}"
+  },
+  "lastCheck": {
+    "message": "last check {0}"
+  },
+  "lastSyncFailed": {
+    "message": "Last sync failed {0}: {1}"
+  },
+  "willRetry": {
+    "message": "(will retry automatically)"
+  },
+  "errDecrypt": {
+    "message": "Cannot decrypt (different passphrase?)"
+  },
+  "errNotEnvelope": {
+    "message": "Not a Tandem Sync envelope"
+  },
+  "errUnsupportedMeta": {
+    "message": "Unsupported tandem.json format"
+  },
+  "errPassphraseWrong": {
+    "message": "The passphrase doesn't match the one used on your other devices"
+  },
+  "errIncompatible": {
+    "message": "Made by an incompatible version of Tandem Sync"
+  },
+  "errNetwork": {
+    "message": "GitHub unreachable: {0}"
+  },
+  "errAuth": {
+    "message": "GitHub rejected the token (expired or revoked?)"
+  },
+  "errRateLimit": {
+    "message": "GitHub rate limit reached"
+  },
+  "errForbidden": {
+    "message": "The token is not allowed to access gists (needs the \"gist\" scope)"
+  },
+  "errNotFound": {
+    "message": "Sync gist not found (deleted, or token lacks the \"gist\" scope)"
+  },
+  "errServer": {
+    "message": "GitHub error {0}"
+  },
+  "errUnexpected": {
+    "message": "Unexpected GitHub response {0}"
+  },
+  "errTooLarge": {
+    "message": "Gist file {0} is too large"
+  },
+  "errNoMeta": {
+    "message": "The sync gist has no {0}"
+  },
+  "errRemoveSelf": {
+    "message": "Refusing to remove this device (use Disconnect in settings)"
+  },
+  "welcomeTitle": {
+    "message": "Welcome to Tandem Sync"
+  },
+  "welcomeStep1": {
+    "message": "Connect sync below with a GitHub token and a passphrase of your choice."
+  },
+  "welcomeStep2": {
+    "message": "Install Tandem Sync on your other browsers (Chrome or Firefox) and connect them with the same token and passphrase."
+  },
+  "welcomeStep3": {
+    "message": "Click the toolbar icon to see and open the tabs of your other devices."
+  },
+  "backupTitle": {
+    "message": "Backup"
+  },
+  "backupHint": {
+    "message": "Export your settings and this device's open tabs to a JSON file. Importing restores the settings only. The file never contains your token or passphrase."
+  },
+  "exportButton": {
+    "message": "Export JSON"
+  },
+  "importButton": {
+    "message": "Import settings…"
+  },
+  "imported": {
+    "message": "Settings imported."
+  },
+  "importError": {
+    "message": "Cannot import: {0}"
+  },
+  "importNotExport": {
+    "message": "not a Tandem Sync export"
+  }
+}

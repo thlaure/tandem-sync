@@ -77,7 +77,11 @@ api.storage.onChanged.addListener((changes, area) => {
 });
 
 // --- Lifecycle & periodic safety net -----------------------------------------------------
-api.runtime.onInstalled.addListener(() => void snapshotNow());
+api.runtime.onInstalled.addListener((details) => {
+  void snapshotNow();
+  // First install: open the settings page, which shows the welcome steps until sync is set up.
+  if (details.reason === 'install') void api.runtime.openOptionsPage();
+});
 api.runtime.onStartup.addListener(() => void snapshotNow());
 api.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM || alarm.name === RETRY_ALARM) void snapshotNow();

@@ -8,6 +8,7 @@
 import { DecryptError, deriveKeyBytes, newSalt, openJson, PBKDF2_ITERATIONS, sealJson } from './crypto';
 import { fromBase64, toBase64 } from './encoding';
 import { SNAPSHOT_SCHEMA, type Snapshot } from './snapshot';
+import { t } from './i18n';
 
 export const META_FILE = 'tandem.json';
 const DEVICE_FILE_RE = /^device-([A-Za-z0-9-]+)\.json$/;
@@ -51,7 +52,7 @@ export async function createMeta(
 export function parseMeta(content: string): Meta {
   const meta = JSON.parse(content) as Meta;
   if (meta?.v !== 1 || meta.kdf?.name !== 'PBKDF2' || typeof meta.kdf.salt !== 'string' || typeof meta.check !== 'string') {
-    throw new Error('Unsupported tandem.json format');
+    throw new Error(t('errUnsupportedMeta'));
   }
   return meta;
 }
@@ -65,7 +66,7 @@ export async function unlockMeta(metaContent: string, passphrase: string): Promi
   } catch (err) {
     if (!(err instanceof DecryptError)) throw err;
   }
-  throw new PassphraseError("The passphrase doesn't match the one used on your other devices");
+  throw new PassphraseError(t('errPassphraseWrong'));
 }
 
 export function encodeSnapshot(key: Uint8Array<ArrayBuffer>, snapshot: Snapshot): Promise<string> {
@@ -89,7 +90,7 @@ export async function decodeDevices(
     try {
       const snapshot = await openJson<Snapshot>(key, content, deviceAad(deviceId));
       if (snapshot.schema !== SNAPSHOT_SCHEMA || snapshot.deviceId !== deviceId) {
-        devices.push({ deviceId, ok: false, error: 'Made by an incompatible version of Tandem Sync' });
+        devices.push({ deviceId, ok: false, error: t('errIncompatible') });
       } else {
         devices.push({ deviceId, ok: true, snapshot });
       }

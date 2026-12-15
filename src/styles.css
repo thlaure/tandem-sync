@@ -561,3 +561,29 @@ button.inline-text {
   cursor: pointer;
   text-decoration: underline;
 }
+
+/* --- Welcome (options, until sync is connected) ------------------------------------------ */
+
+.options section.welcome {
+  border-left: 2px solid var(--green);
+  padding: 4px 16px 12px;
+}
+.options section.welcome h2 {
+  margin: 12px 0 8px;
+  color: var(--green);
+}
+.options section.welcome h2::before {
+  content: "→";
+}
+.options section.welcome h2::after {
+  display: none;
+}
+.welcome ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+  color: var(--fg-dim);
+}
+.welcome li::marker {
+  color: var(--blue);
+}

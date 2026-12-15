@@ -3,22 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
-    <title>Tandem Sync</title>
+    <title data-i18n="extName">Tandem Sync</title>
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body class="popup">
     <header>
-      <h1>Tandem Sync</h1>
+      <h1 data-i18n="extName">Tandem Sync</h1>
       <div class="actions">
-        <button id="refresh" type="button" title="Refresh now" aria-label="Refresh now">⟳</button>
-        <button id="open-options" type="button" title="Settings" aria-label="Settings">⚙</button>
+        <button id="refresh" type="button" data-i18n-title="refreshNow" data-i18n-aria-label="refreshNow">⟳</button>
+        <button id="open-options" type="button" data-i18n-title="settings" data-i18n-aria-label="settings">⚙</button>
       </div>
     </header>
     <div class="search">
-      <input id="filter" type="search" placeholder="Filter tabs…" aria-label="Filter tabs" autocomplete="off" />
+      <input id="filter" type="search" data-i18n-placeholder="filterPlaceholder" data-i18n-aria-label="filterLabel" autocomplete="off" />
     </div>
     <main id="content" aria-live="polite">
-      <p class="muted">Loading…</p>
+      <p class="muted" data-i18n="loading"></p>
     </main>
     <footer><span id="sync-state"></span><span id="version"></span></footer>
     <script type="module" src="popup.js"></script>

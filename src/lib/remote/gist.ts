@@ -3,6 +3,7 @@
  * Auth: personal access token with the `gist` scope (classic) or "Gists: read & write" (fine-grained).
  */
 import { defaultFetch, RemoteError, type FetchFn, type Remote, type RemoteFiles } from './types';
+import { t } from '../i18n';
 
 const API = 'https://api.github.com';
 export const GIST_DESCRIPTION = 'tandem:v1';
@@ -44,18 +45,18 @@ async function request(
       cache: 'no-store',
     });
   } catch (err) {
-    throw new RemoteError('network', `GitHub unreachable: ${String(err)}`);
+    throw new RemoteError('network', t('errNetwork', String(err)));
   }
 
   if (res.ok || res.status === 304) return res;
-  if (res.status === 401) throw new RemoteError('auth', 'GitHub rejected the token (expired or revoked?)');
+  if (res.status === 401) throw new RemoteError('auth', t('errAuth'));
   if (res.status === 429 || (res.status === 403 && res.headers.get('x-ratelimit-remaining') === '0')) {
-    throw new RemoteError('rate-limit', 'GitHub rate limit reached');
+    throw new RemoteError('rate-limit', t('errRateLimit'));
   }
-  if (res.status === 403) throw new RemoteError('auth', 'The token is not allowed to access gists (needs the "gist" scope)');
-  if (res.status === 404) throw new RemoteError('not-found', 'Sync gist not found (deleted, or token lacks the "gist" scope)');
-  if (res.status >= 500) throw new RemoteError('server', `GitHub error ${res.status}`);
-  throw new RemoteError('invalid', `Unexpected GitHub response ${res.status}`);
+  if (res.status === 403) throw new RemoteError('auth', t('errForbidden'));
+  if (res.status === 404) throw new RemoteError('not-found', t('errNotFound'));
+  if (res.status >= 500) throw new RemoteError('server', t('errServer', res.status));
+  throw new RemoteError('invalid', t('errUnexpected', res.status));
 }
 
 export class GistRemote implements Remote {
@@ -99,7 +100,7 @@ export class GistRemote implements Remote {
     const files: Record<string, string> = {};
     for (const [name, file] of Object.entries(gist.files)) {
       if (!file) continue;
-      if (file.truncated) throw new RemoteError('invalid', `Gist file ${name} is too large`);
+      if (file.truncated) throw new RemoteError('invalid', t('errTooLarge', name));
       files[name] = file.content ?? '';
     }
     return { files, version: res.headers.get('etag') ?? '' };

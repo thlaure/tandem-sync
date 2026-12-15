@@ -27,6 +27,7 @@ const STATIC = [
   ['src/options/options.html', 'options/options.html'],
   ['src/styles.css', 'styles.css'],
   ['src/icons', 'icons'],
+  ['src/_locales', '_locales'],
 ];
 
 async function copyStatic() {

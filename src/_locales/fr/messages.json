@@ -1,0 +1,432 @@
+{
+  "extName": {
+    "message": "Tandem Sync",
+    "description": "Extension name, max 45 characters. Keep 'Tandem Sync' untranslated."
+  },
+  "extDescription": {
+    "message": "Synchronise les onglets ouverts et les extensions entre Chrome et Firefox. Chiffré de bout en bout, sans serveur."
+  },
+  "refreshNow": {
+    "message": "Actualiser"
+  },
+  "settings": {
+    "message": "Paramètres"
+  },
+  "filterPlaceholder": {
+    "message": "Filtrer les onglets…"
+  },
+  "filterLabel": {
+    "message": "Filtrer les onglets"
+  },
+  "loading": {
+    "message": "Chargement…"
+  },
+  "tabSwitchTo": {
+    "message": "Aller à {0}"
+  },
+  "tabOpen": {
+    "message": "Ouvrir {0}"
+  },
+  "pinned": {
+    "message": "Épinglé"
+  },
+  "openAll": {
+    "message": "tout ouvrir"
+  },
+  "openAllTitle": {
+    "message": "Ouvrir ces onglets dans une nouvelle fenêtre"
+  },
+  "remove": {
+    "message": "supprimer"
+  },
+  "removeConfirm": {
+    "message": "sûr ?"
+  },
+  "removeTitle": {
+    "message": "Supprimer cet appareil du gist de synchro"
+  },
+  "tabCount_one": {
+    "message": "{0} onglet"
+  },
+  "tabCount_other": {
+    "message": "{0} onglets"
+  },
+  "deviceChanged": {
+    "message": "modifié {0}"
+  },
+  "deviceUpdated": {
+    "message": "mis à jour {0}"
+  },
+  "stale": {
+    "message": "inactif"
+  },
+  "thisDeviceName": {
+    "message": "{0} (cet appareil)"
+  },
+  "windowLabel": {
+    "message": "Fenêtre {0}"
+  },
+  "windowCurrent": {
+    "message": "actuelle"
+  },
+  "noTabMatch": {
+    "message": "Aucun onglet ne correspond."
+  },
+  "noSyncableTabs": {
+    "message": "Aucun onglet synchronisable."
+  },
+  "extensionsNotSynced": {
+    "message": "Les extensions ne sont pas synchronisées."
+  },
+  "enableInSettings": {
+    "message": "Activer dans les paramètres"
+  },
+  "extensionsCount": {
+    "message": "Extensions ({0})"
+  },
+  "extensionDisabled": {
+    "message": "{0} (désactivée)"
+  },
+  "syncOff": {
+    "message": "La synchro est désactivée."
+  },
+  "setUpSync": {
+    "message": "Configurer la synchro"
+  },
+  "syncOffEnd": {
+    "message": "pour voir vos autres appareils."
+  },
+  "syncFailed": {
+    "message": "Échec de la synchro : {0}"
+  },
+  "unknownDevice": {
+    "message": "Appareil inconnu ({0})"
+  },
+  "otherDevices": {
+    "message": "Autres appareils"
+  },
+  "thisDevice": {
+    "message": "Cet appareil"
+  },
+  "noOtherDevice": {
+    "message": "Aucun autre appareil pour l'instant. Installez Tandem Sync sur un autre navigateur et connectez-le avec le même jeton et la même phrase secrète."
+  },
+  "noSnapshot": {
+    "message": "Pas encore d'instantané. Cliquez sur ⟳ pour en prendre un."
+  },
+  "statusOff": {
+    "message": "○ synchro désactivée"
+  },
+  "statusError": {
+    "message": "● erreur de synchro"
+  },
+  "statusSynced": {
+    "message": "● synchronisé"
+  },
+  "statusSyncedAgo": {
+    "message": "● synchronisé {0}"
+  },
+  "extensionsTitle": {
+    "message": "Extensions"
+  },
+  "extCompareHint": {
+    "message": "Comparer avec vos autres appareils :"
+  },
+  "extEnable": {
+    "message": "activer les extensions"
+  },
+  "extNothingMissing": {
+    "message": "✓ Rien ne manque ici."
+  },
+  "extMissing_one": {
+    "message": "{0} manquante ici"
+  },
+  "extMissing_other": {
+    "message": "{0} manquantes ici"
+  },
+  "extIgnored_one": {
+    "message": "{0} ignorée"
+  },
+  "extIgnored_other": {
+    "message": "{0} ignorées"
+  },
+  "extOnlyHere_one": {
+    "message": "{0} uniquement sur cet appareil"
+  },
+  "extOnlyHere_other": {
+    "message": "{0} uniquement sur cet appareil"
+  },
+  "extOn": {
+    "message": "Sur {0}"
+  },
+  "extUnignore": {
+    "message": "réafficher"
+  },
+  "extUnignoreTitle": {
+    "message": "La signaler de nouveau comme manquante"
+  },
+  "extIgnore": {
+    "message": "ignorer"
+  },
+  "extIgnoreTitle": {
+    "message": "Ne plus la signaler comme manquante sur cet appareil"
+  },
+  "extSameAs": {
+    "message": "identique à…"
+  },
+  "extSameAsTitle": {
+    "message": "Déjà installée ici sous un autre nom ?"
+  },
+  "extGet": {
+    "message": "installer"
+  },
+  "extGetTitle": {
+    "message": "Ouvrir sa page sur la boutique ({0})"
+  },
+  "extSearch": {
+    "message": "chercher"
+  },
+  "extSearchTitle": {
+    "message": "Pas dans la boutique de ce navigateur sous le même identifiant : la chercher ({0})"
+  },
+  "timeJustNow": {
+    "message": "à l'instant"
+  },
+  "timeMinutes": {
+    "message": "il y a {0} min"
+  },
+  "timeHours": {
+    "message": "il y a {0} h"
+  },
+  "timeDays": {
+    "message": "il y a {0} j"
+  },
+  "browserOther": {
+    "message": "Navigateur"
+  },
+  "deviceDefaultName": {
+    "message": "{0} sur {1}"
+  },
+  "optionsTitle": {
+    "message": "Tandem Sync — Paramètres"
+  },
+  "generalTitle": {
+    "message": "Général"
+  },
+  "deviceNameLabel": {
+    "message": "Nom de l'appareil"
+  },
+  "deviceNameHint": {
+    "message": "Affiché sur vos autres appareils. Laisser vide pour le nom par défaut."
+  },
+  "exclusionsLabel": {
+    "message": "Ne jamais synchroniser ces sites"
+  },
+  "exclusionsHint": {
+    "message": "Un motif par ligne, * = n'importe quoi. Sans :// le motif porte sur le domaine du site. Les pages du navigateur (paramètres, nouvel onglet, fichiers locaux) et les fenêtres privées ne sont jamais synchronisées."
+  },
+  "themeLabel": {
+    "message": "Thème"
+  },
+  "themeSystem": {
+    "message": "Système (suivre l'OS)"
+  },
+  "themeDark": {
+    "message": "Sombre — Tokyo Night"
+  },
+  "themeLight": {
+    "message": "Clair — Tokyo Night Day"
+  },
+  "includeExtensions": {
+    "message": "Inclure mes extensions installées"
+  },
+  "includeExtensionsHint": {
+    "message": "Demande l'autorisation de lire la liste de vos extensions (noms et versions uniquement). Le popup indique alors celles de vos autres appareils qui manquent ici."
+  },
+  "extPrefsCount": {
+    "message": "Ignorées : {0}, liées : {1} ·"
+  },
+  "reset": {
+    "message": "réinitialiser"
+  },
+  "extensionsOn": {
+    "message": "Les extensions seront synchronisées."
+  },
+  "extensionsOffDone": {
+    "message": "Les extensions ne seront plus synchronisées."
+  },
+  "permissionUnchanged": {
+    "message": "Autorisation inchangée."
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "saved": {
+    "message": "Enregistré."
+  },
+  "syncTitle": {
+    "message": "Synchroniser avec vos autres appareils"
+  },
+  "connectedTo": {
+    "message": "Connecté à votre"
+  },
+  "gistLink": {
+    "message": "gist privé de synchro"
+  },
+  "syncNow": {
+    "message": "Synchroniser maintenant"
+  },
+  "disconnect": {
+    "message": "Déconnecter cet appareil"
+  },
+  "setupIntro1": {
+    "message": "Les onglets sont stockés chiffrés dans un"
+  },
+  "setupIntro2": {
+    "message": "privé, sur votre propre compte. GitHub ne voit que des données chiffrées."
+  },
+  "tokenLabel": {
+    "message": "Jeton GitHub"
+  },
+  "createToken": {
+    "message": "Créez un jeton"
+  },
+  "tokenHint": {
+    "message": "avec uniquement la portée « gist », puis collez-le ici. Utilisez le même compte GitHub sur tous vos appareils."
+  },
+  "passphraseLabel": {
+    "message": "Phrase secrète"
+  },
+  "passphrase2Label": {
+    "message": "Répéter la phrase secrète"
+  },
+  "passphraseHint": {
+    "message": "Au moins 10 caractères, la même sur tous vos appareils. Elle ne quitte jamais cet appareil et ne peut pas être récupérée : si vous l'oubliez, reconfigurez la synchro avec une nouvelle."
+  },
+  "connect": {
+    "message": "Connecter"
+  },
+  "setupLooking": {
+    "message": "Recherche de votre gist de synchro…"
+  },
+  "setupFound": {
+    "message": "Trouvé. Vérification de la phrase secrète…"
+  },
+  "setupCreating": {
+    "message": "Création de votre gist privé de synchro…"
+  },
+  "errMetaMissing": {
+    "message": "Il manque {0} dans le gist de synchro. Supprimez-le sur GitHub puis reconnectez-vous."
+  },
+  "errPassphraseShort": {
+    "message": "La phrase secrète doit contenir au moins {0} caractères."
+  },
+  "errPassphraseMismatch": {
+    "message": "Les deux phrases secrètes ne correspondent pas."
+  },
+  "errHostPermission": {
+    "message": "Tandem Sync a besoin d'accéder à api.github.com pour synchroniser."
+  },
+  "syncing": {
+    "message": "Synchronisation…"
+  },
+  "disconnectConfirm": {
+    "message": "Déconnecter cet appareil ?\n\nSes onglets sont retirés du gist de synchro. Vos autres appareils ne sont pas touchés."
+  },
+  "otherDevicesCount_one": {
+    "message": "{0} autre appareil"
+  },
+  "otherDevicesCount_other": {
+    "message": "{0} autres appareils"
+  },
+  "lastUpload": {
+    "message": "dernier envoi {0}"
+  },
+  "lastCheck": {
+    "message": "dernière vérification {0}"
+  },
+  "lastSyncFailed": {
+    "message": "Dernière synchro échouée {0} : {1}"
+  },
+  "willRetry": {
+    "message": "(nouvel essai automatique)"
+  },
+  "errDecrypt": {
+    "message": "Déchiffrement impossible (autre phrase secrète ?)"
+  },
+  "errNotEnvelope": {
+    "message": "Pas une enveloppe Tandem Sync"
+  },
+  "errUnsupportedMeta": {
+    "message": "Format de tandem.json non pris en charge"
+  },
+  "errPassphraseWrong": {
+    "message": "La phrase secrète ne correspond pas à celle de vos autres appareils"
+  },
+  "errIncompatible": {
+    "message": "Créé par une version incompatible de Tandem Sync"
+  },
+  "errNetwork": {
+    "message": "GitHub injoignable : {0}"
+  },
+  "errAuth": {
+    "message": "GitHub a refusé le jeton (expiré ou révoqué ?)"
+  },
+  "errRateLimit": {
+    "message": "Limite de requêtes GitHub atteinte"
+  },
+  "errForbidden": {
+    "message": "Le jeton n'a pas accès aux gists (portée « gist » requise)"
+  },
+  "errNotFound": {
+    "message": "Gist de synchro introuvable (supprimé, ou jeton sans portée « gist »)"
+  },
+  "errServer": {
+    "message": "Erreur GitHub {0}"
+  },
+  "errUnexpected": {
+    "message": "Réponse GitHub inattendue {0}"
+  },
+  "errTooLarge": {
+    "message": "Le fichier {0} du gist est trop volumineux"
+  },
+  "errNoMeta": {
+    "message": "Le gist de synchro n'a pas de {0}"
+  },
+  "errRemoveSelf": {
+    "message": "Impossible de supprimer cet appareil d'ici (utilisez Déconnecter dans les paramètres)"
+  },
+  "welcomeTitle": {
+    "message": "Bienvenue dans Tandem Sync"
+  },
+  "welcomeStep1": {
+    "message": "Connectez la synchro ci-dessous avec un jeton GitHub et une phrase secrète de votre choix."
+  },
+  "welcomeStep2": {
+    "message": "Installez Tandem Sync sur vos autres navigateurs (Chrome ou Firefox) et connectez-les avec le même jeton et la même phrase secrète."
+  },
+  "welcomeStep3": {
+    "message": "Cliquez sur l'icône de la barre d'outils pour voir et ouvrir les onglets de vos autres appareils."
+  },
+  "backupTitle": {
+    "message": "Sauvegarde"
+  },
+  "backupHint": {
+    "message": "Exportez vos paramètres et les onglets ouverts de cet appareil dans un fichier JSON. L'import ne restaure que les paramètres. Le fichier ne contient jamais votre jeton ni votre phrase secrète."
+  },
+  "exportButton": {
+    "message": "Exporter en JSON"
+  },
+  "importButton": {
+    "message": "Importer des paramètres…"
+  },
+  "imported": {
+    "message": "Paramètres importés."
+  },
+  "importError": {
+    "message": "Import impossible : {0}"
+  },
+  "importNotExport": {
+    "message": "ce n'est pas un export Tandem Sync"
+  }
+}

@@ -8,6 +8,7 @@
  * copied into another device's file fails to decrypt instead of being silently accepted.
  */
 import { fromBase64, gunzip, gzip, toBase64 } from './encoding';
+import { t } from './i18n';
 
 export const PBKDF2_ITERATIONS = 600_000;
 const IV_BYTES = 12;
@@ -64,7 +65,7 @@ export async function openJson<T>(keyBytes: Uint8Array<ArrayBuffer>, content: st
     envelope = JSON.parse(content) as Envelope;
     if (envelope.v !== 1 || typeof envelope.iv !== 'string' || typeof envelope.ct !== 'string') throw new Error();
   } catch {
-    throw new DecryptError('Not a Tandem Sync envelope');
+    throw new DecryptError(t('errNotEnvelope'));
   }
   const key = await importAesKey(keyBytes);
   let plain: ArrayBuffer;
@@ -75,7 +76,7 @@ export async function openJson<T>(keyBytes: Uint8Array<ArrayBuffer>, content: st
       fromBase64(envelope.ct),
     );
   } catch {
-    throw new DecryptError('Cannot decrypt (different passphrase?)');
+    throw new DecryptError(t('errDecrypt'));
   }
   return JSON.parse(new TextDecoder().decode(await gunzip(new Uint8Array(plain)))) as T;
 }

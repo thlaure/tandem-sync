@@ -4,6 +4,8 @@ import { defaultDeviceName } from '../lib/format';
 import { getLocal, getSettings, MSG_SYNC_NOW, setLocal, updateSettings, type Theme } from '../lib/store';
 import { EMPTY_PREFS } from '../lib/extensions';
 import { applyTheme, initTheme } from '../lib/theme';
+import { localizePage, t } from '../lib/i18n';
+import { makeExport, parseImport } from '../lib/backup';
 import './sync-setup';
 
 const MANAGEMENT: chrome.permissions.Permissions = { permissions: ['management'] };
@@ -15,12 +17,13 @@ const includeExtensions = document.getElementById('include-extensions') as HTMLI
 const theme = document.getElementById('theme') as HTMLSelectElement;
 
 initTheme();
+localizePage();
 const status = document.getElementById('status') as HTMLElement;
 
-function showStatus(text: string): void {
-  status.textContent = text;
+function showStatus(text: string, target: HTMLElement = status): void {
+  target.textContent = text;
   setTimeout(() => {
-    if (status.textContent === text) status.textContent = '';
+    if (target.textContent === text) target.textContent = '';
   }, 3000);
 }
 
@@ -33,7 +36,7 @@ async function renderExtPrefs(): Promise<void> {
   const ignored = prefs?.ignored.length ?? 0;
   const linked = Object.keys(prefs?.links ?? {}).length;
   extPrefs.hidden = ignored + linked === 0;
-  extPrefsCount.textContent = `${ignored} ignored, ${linked} linked extension${ignored + linked === 1 ? '' : 's'} ·`;
+  extPrefsCount.textContent = t('extPrefsCount', ignored, linked);
 }
 
 document.getElementById('reset-ext-prefs')?.addEventListener('click', () => {
@@ -61,7 +64,7 @@ includeExtensions.addEventListener('change', () => {
   const op = wanted ? api.permissions.request(MANAGEMENT) : api.permissions.remove(MANAGEMENT);
   void op.then((ok) => {
     if (!ok) includeExtensions.checked = !wanted;
-    showStatus(ok ? (wanted ? 'Extensions will be synced.' : 'Extensions will no longer be synced.') : 'Permission not changed.');
+    showStatus(t(ok ? (wanted ? 'extensionsOn' : 'extensionsOffDone') : 'permissionUnchanged'));
   });
 });
 
@@ -77,7 +80,42 @@ form.addEventListener('submit', (event) => {
   void (async () => {
     await updateSettings({ deviceName: deviceName.value.trim(), exclusions: parsePatterns(exclusions.value) });
     await api.runtime.sendMessage({ type: MSG_SYNC_NOW }).catch(() => undefined);
-    showStatus('Saved.');
+    showStatus(t('saved'));
+  })();
+});
+
+// --- Backup -------------------------------------------------------------------------------
+const backupStatus = document.getElementById('backup-status') as HTMLElement;
+const importFile = document.getElementById('import-file') as HTMLInputElement;
+
+document.getElementById('export')?.addEventListener('click', () => {
+  void (async () => {
+    const [settings, { extensionPrefs, snapshot }] = await Promise.all([getSettings(), getLocal('extensionPrefs', 'snapshot')]);
+    const data = makeExport({ settings, extensionPrefs, snapshot, appVersion: api.runtime.getManifest().version, now: Date.now() });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const link = Object.assign(document.createElement('a'), { href: url, download: `tandem-sync-${data.exportedAt.slice(0, 10)}.json` });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  })();
+});
+
+document.getElementById('import')?.addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', () => {
+  const file = importFile.files?.[0];
+  importFile.value = '';
+  if (!file) return;
+  void (async () => {
+    try {
+      const result = parseImport(await file.text());
+      await updateSettings(result.settings);
+      if (result.extensionPrefs) await setLocal({ extensionPrefs: result.extensionPrefs });
+      if (result.settings.theme) applyTheme(result.settings.theme);
+      await load();
+      await api.runtime.sendMessage({ type: MSG_SYNC_NOW }).catch(() => undefined);
+      showStatus(t('imported'), backupStatus);
+    } catch (err) {
+      showStatus(t('importError', err instanceof Error ? err.message : String(err)), backupStatus);
+    }
   })();
 });
 

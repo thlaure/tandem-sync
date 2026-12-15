@@ -1,6 +1,9 @@
 // Demo harness: runs built extension pages (dist/) in a normal web page by faking the
 // part of the `chrome.*` API they use, with sample data. Not shipped; demos/screenshots only.
 const manifest = await fetch('../dist/manifest.json').then((r) => r.json());
+// ?lang=fr shows the French UI.
+const lang = new URLSearchParams(location.search).get('lang') ?? 'en';
+const messages = await fetch(`../dist/_locales/${lang}/messages.json`).then((r) => r.json());
 
 const now = Date.now();
 const store = {
@@ -123,6 +126,7 @@ globalThis.chrome = {
     onChanged: listenerApi(changeListeners),
   },
   action: { setBadgeText: async () => {} },
+  i18n: { getMessage: (key) => messages[key]?.message ?? '', getUILanguage: () => lang },
   tabs: { create: record('tabs.create'), update: record('tabs.update'), query: async () => [] },
   windows: { update: record('windows.update') },
   permissions: {

@@ -9,6 +9,7 @@ import { RemoteError, type Remote } from '../lib/remote/types';
 import type { Snapshot } from '../lib/snapshot';
 import { decodeDevices, deviceFile, encodeSnapshot, META_FILE } from '../lib/sync';
 import { getLocal, setLocal, type SyncConfig, type SyncStatus } from '../lib/store';
+import { t } from '../lib/i18n';
 
 export const RETRY_ALARM = 'tandem/sync-retry';
 const MAX_RETRIES = 6; // 1, 2, 4, 8, 16, 32 min
@@ -33,7 +34,7 @@ async function pull(remote: Remote, key: Uint8Array<ArrayBuffer>, ownDeviceId: s
   const { remoteVersion } = await getLocal('remoteVersion');
   const state = await remote.pull(remoteVersion);
   if (!state) return; // unchanged
-  if (!(META_FILE in state.files)) throw new RemoteError('invalid', `The sync gist has no ${META_FILE}`);
+  if (!(META_FILE in state.files)) throw new RemoteError('invalid', t('errNoMeta', META_FILE));
   const remoteDevices = await decodeDevices(key, state.files, ownDeviceId);
   await setLocal({ remoteDevices, remoteVersion: state.version });
 }
@@ -41,7 +42,7 @@ async function pull(remote: Remote, key: Uint8Array<ArrayBuffer>, ownDeviceId: s
 async function setBadge(error: string | undefined): Promise<void> {
   await api.action.setBadgeText({ text: error ? '!' : '' });
   if (error) await api.action.setBadgeBackgroundColor({ color: '#d93025' });
-  await api.action.setTitle({ title: error ? `Tandem Sync — ${error}` : 'Tandem Sync' });
+  await api.action.setTitle({ title: error ? `${t('extName')} — ${error}` : t('extName') });
 }
 
 /**
@@ -83,7 +84,7 @@ export async function runSync(snapshot: Snapshot, hash: string): Promise<void> {
 export async function removeDevice(deviceId: string): Promise<void> {
   const { sync, remoteDevices, deviceId: ownId } = await getLocal('sync', 'remoteDevices', 'deviceId');
   if (!sync) return;
-  if (deviceId === ownId) throw new Error('Refusing to remove this device (use Disconnect in settings)');
+  if (deviceId === ownId) throw new Error(t('errRemoveSelf'));
   await remoteFor(sync).removeFile(deviceFile(deviceId));
   await setLocal({ remoteDevices: (remoteDevices ?? []).filter((d) => d.deviceId !== deviceId) });
 }

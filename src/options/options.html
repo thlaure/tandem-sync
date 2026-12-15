@@ -3,95 +3,110 @@
   <head>
     <meta charset="utf-8" />
     <meta name="color-scheme" content="light dark" />
-    <title>Tandem Sync — Settings</title>
+    <title data-i18n="optionsTitle">Tandem Sync — Settings</title>
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body class="options">
-    <h1>Tandem Sync — Settings</h1>
+    <h1 data-i18n="optionsTitle"></h1>
 
-    <h2>General</h2>
-    <form id="settings">
-      <label for="device-name">Device name</label>
-      <input id="device-name" type="text" maxlength="60" />
-      <p class="hint">Shown on your other devices. Leave empty for the default.</p>
+    <!-- Shown until sync is connected: first-run guide. -->
+    <section id="welcome" class="welcome" hidden>
+      <h2 data-i18n="welcomeTitle"></h2>
+      <ol>
+        <li data-i18n="welcomeStep1"></li>
+        <li data-i18n="welcomeStep2"></li>
+        <li data-i18n="welcomeStep3"></li>
+      </ol>
+    </section>
 
-      <label for="exclusions">Never sync these sites</label>
-      <textarea id="exclusions" rows="6" spellcheck="false" placeholder="*.bank.com&#10;https://mail.google.com/*"></textarea>
-      <p class="hint">
-        One pattern per line, <code>*</code> = anything. Without <code>://</code> the pattern matches the site's domain.
-        Browser pages (settings, new tab, local files) and private windows are never synced.
-      </p>
-
-      <label for="theme">Theme</label>
-      <select id="theme">
-        <option value="system">System (follow OS)</option>
-        <option value="dark">Dark — Tokyo Night</option>
-        <option value="light">Light — Tokyo Night Day</option>
-      </select>
-
-      <label class="checkbox">
-        <input id="include-extensions" type="checkbox" />
-        Include my installed extensions
-      </label>
-      <p class="hint">
-        Asks for permission to read your list of extensions (names and versions only). The popup then shows which
-        extensions from your other devices are missing here.
-        <span id="ext-prefs" hidden>
-          <span id="ext-prefs-count"></span>
-          <button id="reset-ext-prefs" type="button" class="inline-text">reset</button>
-        </span>
-      </p>
-
-      <div class="row">
-        <button type="submit" class="primary">Save</button>
-        <span id="status" class="muted" role="status"></span>
-      </div>
-    </form>
-
-    <h2>Sync with your other devices</h2>
+    <h2 data-i18n="syncTitle"></h2>
 
     <section id="sync-connected" hidden>
       <p>
-        Connected to your <a id="gist-link" target="_blank" rel="noopener">private sync gist</a>.
+        <span data-i18n="connectedTo"></span>
+        <a id="gist-link" target="_blank" rel="noopener" data-i18n="gistLink"></a>.
       </p>
       <p id="sync-info" class="muted"></p>
       <p id="sync-error" class="error" role="alert"></p>
       <div class="row">
-        <button id="sync-now" type="button">Sync now</button>
-        <button id="disconnect" type="button" class="danger">Disconnect this device</button>
+        <button id="sync-now" type="button" data-i18n="syncNow"></button>
+        <button id="disconnect" type="button" class="danger" data-i18n="disconnect"></button>
         <span id="sync-status" class="muted" role="status"></span>
       </div>
     </section>
 
     <form id="sync-setup" hidden>
       <p class="hint">
-        Tabs are stored encrypted in a private
+        <span data-i18n="setupIntro1"></span>
         <a href="https://docs.github.com/en/get-started/writing-on-github/editing-and-sharing-content-with-gists" target="_blank" rel="noopener">GitHub Gist</a>
-        on your own account. GitHub only sees encrypted data.
+        <span data-i18n="setupIntro2"></span>
       </p>
 
-      <label for="token">GitHub token</label>
+      <label for="token" data-i18n="tokenLabel"></label>
       <input id="token" type="password" autocomplete="off" spellcheck="false" required />
       <p class="hint">
-        <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Tandem%20Sync" target="_blank" rel="noopener">Create a token</a>
-        with only the <code>gist</code> scope, then paste it here. Use the same GitHub account on every device.
+        <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Tandem%20Sync" target="_blank" rel="noopener" data-i18n="createToken"></a>
+        <span data-i18n="tokenHint"></span>
       </p>
 
-      <label for="passphrase">Passphrase</label>
+      <label for="passphrase" data-i18n="passphraseLabel"></label>
       <input id="passphrase" type="password" autocomplete="new-password" minlength="10" required />
-      <label for="passphrase2">Repeat passphrase</label>
+      <label for="passphrase2" data-i18n="passphrase2Label"></label>
       <input id="passphrase2" type="password" autocomplete="new-password" minlength="10" required />
-      <p class="hint">
-        At least 10 characters, the same on all your devices. It never leaves this device and cannot be recovered:
-        if you forget it, set up sync again with a new one.
-      </p>
+      <p class="hint" data-i18n="passphraseHint"></p>
 
       <div class="row">
-        <button type="submit" class="primary" id="connect">Connect</button>
+        <button type="submit" class="primary" id="connect" data-i18n="connect"></button>
         <span id="setup-status" class="muted" role="status"></span>
       </div>
       <p id="setup-error" class="error" role="alert"></p>
     </form>
+
+    <h2 data-i18n="generalTitle"></h2>
+    <form id="settings">
+      <label for="device-name" data-i18n="deviceNameLabel"></label>
+      <input id="device-name" type="text" maxlength="60" />
+      <p class="hint" data-i18n="deviceNameHint"></p>
+
+      <label for="exclusions" data-i18n="exclusionsLabel"></label>
+      <textarea id="exclusions" rows="6" spellcheck="false" placeholder="*.bank.com&#10;https://mail.google.com/*"></textarea>
+      <p class="hint" data-i18n="exclusionsHint"></p>
+
+      <label for="theme" data-i18n="themeLabel"></label>
+      <select id="theme">
+        <option value="system" data-i18n="themeSystem"></option>
+        <option value="dark" data-i18n="themeDark"></option>
+        <option value="light" data-i18n="themeLight"></option>
+      </select>
+
+      <label class="checkbox">
+        <input id="include-extensions" type="checkbox" />
+        <span data-i18n="includeExtensions"></span>
+      </label>
+      <p class="hint">
+        <span data-i18n="includeExtensionsHint"></span>
+        <span id="ext-prefs" hidden>
+          <span id="ext-prefs-count"></span>
+          <button id="reset-ext-prefs" type="button" class="inline-text" data-i18n="reset"></button>
+        </span>
+      </p>
+
+      <div class="row">
+        <button type="submit" class="primary" data-i18n="save"></button>
+        <span id="status" class="muted" role="status"></span>
+      </div>
+    </form>
+
+    <h2 data-i18n="backupTitle"></h2>
+    <section>
+      <p class="hint" data-i18n="backupHint"></p>
+      <div class="row">
+        <button id="export" type="button" data-i18n="exportButton"></button>
+        <button id="import" type="button" data-i18n="importButton"></button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+        <span id="backup-status" class="muted" role="status"></span>
+      </div>
+    </section>
     <script type="module" src="options.js"></script>
   </body>
 </html>
