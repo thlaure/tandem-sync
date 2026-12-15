@@ -47,13 +47,13 @@ Store listings are on the way (Chrome Web Store, addons.mozilla.org). Until then
 
 ```sh
 git clone https://github.com/thlaure/tandem-sync && cd tandem-sync
-npm ci && npm run build        # → dist/
+npm ci && npm run build        # → dist/chrome/ and dist/firefox/
 ```
 
 | Browser | Steps |
 |---------|-------|
-| **Chrome** / Edge / Brave | `chrome://extensions` → enable *Developer mode* → *Load unpacked* → select `dist/` |
-| **Firefox** 140+ | `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → `dist/manifest.json` (removed on restart until the AMO release) |
+| **Chrome** / Edge / Brave | `chrome://extensions` → enable *Developer mode* → *Load unpacked* → select `dist/chrome/` |
+| **Firefox** 142+ / Zen | `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → `dist/firefox/manifest.json` (removed on restart until the AMO release) |
 
 On first install the settings page opens with a short welcome guide.
 
@@ -111,20 +111,22 @@ The token and the key derived from the passphrase stay in the browser's local st
 
 ## ❯ Develop
 
-Requires Node 22+.
+Requires Node 26 (current LTS, see `.nvmrc`).
 
 ```sh
 npm ci
-npm run dev             # esbuild watch → dist/
-npm run start:chrome    # Chromium with dist/ loaded (web-ext; branded Chrome 137+ ignores it, use Load unpacked)
-npm run start:firefox   # Firefox with dist/ loaded (web-ext)
+npm run dev             # esbuild watch → dist/chrome/ and dist/firefox/
+npm run start:chrome    # Chromium with dist/chrome/ loaded (web-ext; branded Chrome 137+ ignores it, use Load unpacked)
+npm run start:firefox   # Firefox with dist/firefox/ loaded (web-ext)
 npm run check           # typecheck + ESLint + tests + build + web-ext lint
-npm run smoke           # load dist/ in Chrome for Testing, check the background really runs
-npm run package         # store zip in artifacts/
+npm run smoke           # load dist/chrome/ in Chrome for Testing, check the background really runs
+npm run smoke -- --firefox  # same in Firefox (or Zen) from dist/firefox/
+npm run package         # store zips in artifacts/ (one per browser)
 npm run package:source  # source zip of HEAD for the AMO review
+npm run assets          # re-render the banner, social preview, promo tile and store screenshots
 ```
 
-`web-ext lint` reports one expected warning: `background.service_worker` is unsupported in Firefox. The manifest declares both `service_worker` (Chrome) and `scripts` (Firefox) on purpose.
+`src/manifest.json` holds both browsers' settings; the build writes one manifest per browser (`scripts/manifest.mjs`): Chrome gets the service worker, Firefox gets background scripts and its `gecko` settings.
 
 **Demo without installing.** `demo/` runs the built pages in a normal web page with a fake `chrome.*` API and sample data:
 

@@ -4,7 +4,7 @@
  * from docs/banner.html and store/shot.html (which frame the demo pages in demo/).
  *
  * Usage:
- *   npm run build                                  # the demo pages load dist/
+ *   npm run build                                  # the demo pages load dist/chrome/
  *   python3 -m http.server 5179 --bind 127.0.0.1   # serve the repo root, in another terminal
  *   CHROME_PATH=/path/to/chrome-for-testing npm run assets
  */

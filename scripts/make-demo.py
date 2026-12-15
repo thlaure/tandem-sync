@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 for page in ("popup", "options"):
     src = (ROOT / "src" / page / f"{page}.html").read_text()
     src = src.replace('<html lang="en">', f'<html lang="en" data-page="{page}">')
-    src = src.replace('href="../styles.css"', 'href="../dist/styles.css"')
+    src = src.replace('href="../styles.css"', 'href="../dist/chrome/styles.css"')
     src = re.sub(r'<script type="module" src="[^"]+"></script>', '<script type="module" src="harness.js"></script>', src)
     if page == "popup":
         src = src.replace(

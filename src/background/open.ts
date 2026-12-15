@@ -10,8 +10,8 @@ export async function openWindow(tabs: readonly TabSnap[]): Promise<void> {
   if (!first) return;
 
   const win = await api.windows.create({ url: first.url, focused: true });
-  const windowId = win?.id;
-  if (windowId === undefined) return;
+  if (win?.id === undefined) return;
+  const windowId = win.id;
   const firstTabId = win.tabs?.[0]?.id;
   if (first.pinned && firstTabId !== undefined) await api.tabs.update(firstTabId, { pinned: true });
 

@@ -10,17 +10,19 @@ Thanks for helping. Tandem Sync aims to stay **small, dependency-free and privat
 ## Workflow
 
 ```sh
+nvm use          # Node 26 LTS (.nvmrc)
 npm ci
-npm run dev      # rebuilds dist/ on change; reload the extension in the browser
-npm run check    # must pass: typecheck, ESLint, tests, build, web-ext lint
-npm run smoke    # real-browser check of the built extension (CI runs it too)
+npm run dev      # rebuilds dist/chrome/ and dist/firefox/ on change; reload the extension in the browser
+npm run check    # must pass with no warning: typecheck, ESLint, tests, build, web-ext lint
+npm run smoke    # real-browser check of the built extension (CI runs it in Chrome and Firefox)
 ```
 
-`npm run smoke` needs a Chrome for Testing binary, because branded Chrome refuses to load unpacked extensions from automation:
+`npm run smoke` needs a Chrome for Testing binary, because branded Chrome refuses to load unpacked extensions from automation. For Firefox, any Firefox-based browser works (Firefox, Zen):
 
 ```sh
 npx @puppeteer/browsers install chrome@stable   # prints the binary path
 CHROME_PATH="<that path>" npm run smoke
+FIREFOX_PATH="/Applications/Firefox.app/Contents/MacOS/firefox" npm run smoke -- --firefox
 ```
 
 - Branch from `dev`, open the pull request against `dev`.
