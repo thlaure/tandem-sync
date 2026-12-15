@@ -33,7 +33,14 @@
         <input id="include-extensions" type="checkbox" />
         Include my installed extensions
       </label>
-      <p class="hint">Asks for permission to read your list of extensions (names and versions only).</p>
+      <p class="hint">
+        Asks for permission to read your list of extensions (names and versions only). The popup then shows which
+        extensions from your other devices are missing here.
+        <span id="ext-prefs" hidden>
+          <span id="ext-prefs-count"></span>
+          <button id="reset-ext-prefs" type="button" class="inline-text">reset</button>
+        </span>
+      </p>
 
       <div class="row">
         <button type="submit" class="primary">Save</button>

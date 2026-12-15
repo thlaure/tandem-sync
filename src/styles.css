@@ -517,3 +517,47 @@ summary:focus-within button.inline,
 .device.stale + details summary {
   opacity: 0.55;
 }
+
+/* --- Extensions diff (popup) ----------------------------------------------------------- */
+
+.missing-count {
+  color: var(--orange);
+}
+.extensions-ok {
+  font-size: 11px;
+  color: var(--green);
+}
+li.ext-missing .row-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+li.ext-missing button.inline,
+li.ext-missing select.inline {
+  opacity: 0;
+}
+li.ext-missing button.inline.get,
+li.ext-missing:hover .inline,
+li.ext-missing:focus-within .inline {
+  opacity: 1;
+}
+select.inline {
+  font-size: 10px;
+  line-height: 14px;
+  padding: 0 2px;
+  max-width: 82px;
+  width: auto;
+}
+button.inline.get {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+button.inline-text {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}

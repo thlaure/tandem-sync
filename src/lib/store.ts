@@ -1,5 +1,6 @@
 /** Typed access to `storage.local`. Everything here stays on this device. */
 import { api } from './browser';
+import type { ExtensionPrefs } from './extensions';
 import type { Snapshot } from './snapshot';
 import type { RemoteDevice } from './sync';
 
@@ -50,6 +51,8 @@ export interface LocalState {
   remoteVersion: string;
   /** Decrypted snapshots of the other devices, cached for the popup. */
   remoteDevices: RemoteDevice[];
+  /** Ignored / manually linked extensions for the "missing here" list (this device only). */
+  extensionPrefs: ExtensionPrefs;
 }
 
 /** Keys to wipe when sync is disconnected. */

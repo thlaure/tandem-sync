@@ -56,7 +56,12 @@ if (syncMode !== 'off') {
             { url: 'https://addons.mozilla.org/firefox/', title: 'Add-ons for Firefox', pinned: true },
           ] },
         ],
-        extensions: [{ id: 'uBlock0@raymondhill.net', name: 'uBlock Origin', version: '1.62.0', enabled: true }],
+        extensions: [
+          { id: 'uBlock0@raymondhill.net', name: 'uBlock Origin', version: '1.62.0', enabled: true },
+          { id: '{446900e4-71c2-419f-a6a7-df9c091e268b}', name: 'Bitwarden Password Manager', version: '2026.11.0', enabled: true },
+          { id: 'addon@darkreader.org', name: 'Dark Reader', version: '4.9.99', enabled: true },
+          { id: '@react-devtools', name: 'React Developer Tools', version: '6.1.5', enabled: true },
+        ],
       },
     },
     {
@@ -64,6 +69,11 @@ if (syncMode !== 'off') {
       snapshot: {
         schema: 1, deviceId: 'old-laptop', deviceName: 'Old laptop', browser: 'chrome', updatedAt: now - 45 * 86_400_000,
         windows: [{ focused: true, tabs: [{ url: 'https://example.com/', title: 'Example Domain', pinned: false }] }],
+        extensions: [
+          { id: 'cjpalhdlnbpafiamejdnhcphjbkeiagm', name: 'uBlock Origin', version: '1.60.0', enabled: true },
+          { id: 'eimadpbcbfnmbkopoojfekhnkhdbieeh', name: 'Dark Reader', version: '4.9.96', enabled: true },
+          { id: 'gighmmpiobklfepjocnamgkkbiglidom', name: 'AdBlock — block ads across the web', version: '6.10.0', enabled: true },
+        ],
       },
     },
     { deviceId: 'c3d4e5f6-0000', ok: false, error: 'Cannot decrypt (different passphrase?)' },

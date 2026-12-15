@@ -2,18 +2,20 @@ import { api, detectBrowser } from '../lib/browser';
 import { browserLabel, shortHost, timeAgo } from '../lib/format';
 import { isStale } from '../lib/open';
 import { countTabs, type Snapshot, type TabSnap } from '../lib/snapshot';
-import { getLocal, MSG_OPEN_WINDOW, MSG_REMOVE_DEVICE, MSG_SYNC_NOW, type LocalState, type Message } from '../lib/store';
+import { getLocal, setLocal, MSG_OPEN_WINDOW, MSG_REMOVE_DEVICE, MSG_SYNC_NOW, type LocalState, type Message } from '../lib/store';
 import { focusTab, openTab } from '../background/open';
 import { initTheme } from '../lib/theme';
+import { diffExtensions, EMPTY_PREFS, sourceKey, type ExtensionPrefs, type MissingExtension } from '../lib/extensions';
+import type { RemoteDevice } from '../lib/sync';
 
 initTheme();
-import type { RemoteDevice } from '../lib/sync';
 
 const content = document.getElementById('content') as HTMLElement;
 const filterInput = document.getElementById('filter') as HTMLInputElement;
 const refreshButton = document.getElementById('refresh') as HTMLButtonElement;
 
-let state: Partial<Pick<LocalState, 'snapshot' | 'remoteDevices' | 'sync' | 'syncStatus'>> = {};
+const STATE_KEYS = ['snapshot', 'remoteDevices', 'sync', 'syncStatus', 'extensionPrefs'] as const;
+let state: Partial<Pick<LocalState, (typeof STATE_KEYS)[number]>> = {};
 /** Open/closed state of <details> sections, kept across re-renders (filter typing, live updates). */
 const openState = new Map<string, boolean>();
 
@@ -152,13 +154,7 @@ function renderSnapshot(snapshot: Snapshot, query: string, own: boolean): Node[]
 function renderExtensions(snapshot: Snapshot, keyPrefix: string, own: boolean): Node {
   if (!snapshot.extensions) {
     if (!own) return document.createDocumentFragment();
-    const link = el('a', { text: 'Enable in settings' });
-    link.href = '#';
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      void api.runtime.openOptionsPage();
-    });
-    return el('p', { className: 'muted extensions-off' }, document.createTextNode('Extensions are not synced. '), link);
+    return el('p', { className: 'muted extensions-off' }, document.createTextNode('Extensions are not synced. '), optionsLink('Enable in settings'));
   }
   const details = section(`${keyPrefix}-extensions`, `Extensions (${snapshot.extensions.length})`, false);
   const items = snapshot.extensions.map((ext) =>
@@ -173,15 +169,110 @@ function renderExtensions(snapshot: Snapshot, keyPrefix: string, own: boolean): 
   return details;
 }
 
+function optionsLink(text: string): HTMLAnchorElement {
+  const link = el('a', { text });
+  link.href = '#';
+  link.addEventListener('click', (event) => {
+    event.preventDefault();
+    void api.runtime.openOptionsPage();
+  });
+  return link;
+}
+
+function smallButton(text: string, title: string, onClick: () => void, className = 'inline'): HTMLButtonElement {
+  const button = el('button', { className, text, title });
+  button.type = 'button';
+  button.addEventListener('click', onClick);
+  return button;
+}
+
+async function savePrefs(change: (prefs: ExtensionPrefs) => ExtensionPrefs): Promise<void> {
+  const { extensionPrefs } = await getLocal('extensionPrefs');
+  await setLocal({ extensionPrefs: change({ ...EMPTY_PREFS, ...extensionPrefs }) });
+}
+
+/** One "missing here" row: get/search in this browser's store, ignore, or say it's the same as a local one. */
+function renderMissing(item: MissingExtension, ignored: boolean): HTMLLIElement {
+  const where = [...new Set(item.sources.map((s) => `${s.deviceName} (${browserLabel(s.browser)})`))].join(', ');
+  const li = el('li', { className: 'ext-missing', title: `${item.name}\nOn ${where}` });
+  li.append(el('span', { className: 'tab-title', text: item.name }));
+  const actions = el('span', { className: 'row-actions' });
+
+  if (ignored) {
+    actions.append(
+      smallButton('unignore', 'Report it as missing again', () =>
+        void savePrefs((p) => ({ ...p, ignored: p.ignored.filter((k) => k !== item.key) })),
+      ),
+    );
+  } else {
+    actions.append(
+      smallButton('ignore', "Don't report it as missing on this device", () =>
+        void savePrefs((p) => ({ ...p, ignored: [...new Set([...p.ignored, item.key])] })),
+      ),
+    );
+    const mine = state.snapshot?.extensions ?? [];
+    if (mine.length > 0) {
+      const select = el('select', { className: 'inline', title: 'Already installed here under another name?' });
+      select.append(el('option', { text: 'same as…' }), ...mine.map((e) => Object.assign(el('option', { text: e.name }), { value: e.id })));
+      select.options[0]!.value = '';
+      select.addEventListener('change', () => {
+        const localId = select.value;
+        if (!localId) return;
+        void savePrefs((p) => {
+          const links = { ...p.links };
+          for (const s of item.sources) links[sourceKey(s.browser, s.ext.id)] = localId;
+          return { ...p, links };
+        });
+      });
+      actions.append(select);
+    }
+    const get = smallButton(
+      item.exact ? 'get' : 'search',
+      item.exact ? `Open its store page (${item.installUrl})` : `Not from this browser's store: search for it (${item.installUrl})`,
+      () => void openTab(item.installUrl, true).then(() => window.close()),
+      'inline get',
+    );
+    actions.append(get);
+  }
+  li.append(actions);
+  return li;
+}
+
+/** "Missing here" / "only here" comparison with the other devices' extensions (SPEC §6.3). */
+function renderExtensionsDiff(remotes: RemoteDevice[]): Node[] {
+  const others = remotes.flatMap((d) => (d.ok && d.snapshot.extensions ? [d.snapshot] : []));
+  if (others.length === 0 || !state.snapshot) return [];
+  const nodes: Node[] = [el('p', { className: 'section-title', text: 'Extensions' })];
+  const mine = state.snapshot.extensions;
+  if (!mine) {
+    nodes.push(el('p', { className: 'muted extensions-off' }, document.createTextNode('Compare with your other devices: '), optionsLink('enable extensions')));
+    return nodes;
+  }
+
+  const diff = diffExtensions({ browser: state.snapshot.browser, extensions: mine }, others, state.extensionPrefs);
+  if (diff.missing.length === 0) {
+    nodes.push(el('p', { className: 'muted extensions-ok', text: '✓ Nothing missing here.' }));
+  } else {
+    const details = section('diff-missing', el('summary', {}, el('span', { className: 'missing-count', text: `${diff.missing.length} missing here` })), false);
+    details.append(el('ul', { className: 'tabs' }, ...diff.missing.map((m) => renderMissing(m, false))));
+    nodes.push(details);
+  }
+  if (diff.ignored.length > 0) {
+    const details = section('diff-ignored', `${diff.ignored.length} ignored`, false);
+    details.append(el('ul', { className: 'tabs' }, ...diff.ignored.map((m) => renderMissing(m, true))));
+    nodes.push(details);
+  }
+  if (diff.onlyHere.length > 0) {
+    const details = section('diff-only-here', `${diff.onlyHere.length} only on this device`, false);
+    details.append(el('ul', { className: 'tabs' }, ...diff.onlyHere.map((e) => el('li', { className: 'ext' }, el('span', { className: 'tab-title', text: e.name })))));
+    nodes.push(details);
+  }
+  return nodes;
+}
+
 function renderSyncBanner(): Node[] {
   if (!state.sync) {
-    const link = el('a', { text: 'Set up sync' });
-    link.href = '#';
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      void api.runtime.openOptionsPage();
-    });
-    return [el('p', { className: 'sync-banner off' }, document.createTextNode('Sync is off. '), link, document.createTextNode(' to see your other devices.'))];
+    return [el('p', { className: 'sync-banner off' }, document.createTextNode('Sync is off. '), optionsLink('Set up sync'), document.createTextNode(' to see your other devices.'))];
   }
   const error = state.syncStatus?.lastError;
   if (error) return [el('p', { className: 'sync-banner err', text: `Sync failed: ${error.message}` })];
@@ -206,6 +297,7 @@ function render(): void {
 
   const remotes = state.remoteDevices ?? [];
   if (state.sync) {
+    nodes.push(...renderExtensionsDiff(remotes));
     nodes.push(el('p', { className: 'section-title', text: 'Other devices' }));
     if (remotes.length === 0) nodes.push(el('p', { className: 'muted', text: 'No other device yet. Install Tandem Sync on another browser and connect it with the same token and passphrase.' }));
     for (const device of remotes) nodes.push(...renderRemote(device, query));
@@ -237,7 +329,7 @@ function renderStatus(): void {
 }
 
 async function load(): Promise<void> {
-  state = await getLocal('snapshot', 'remoteDevices', 'sync', 'syncStatus');
+  state = await getLocal(...STATE_KEYS);
   render();
   renderStatus();
 }
@@ -261,7 +353,7 @@ document.getElementById('open-options')?.addEventListener('click', () => {
 });
 api.storage.onChanged.addListener((changes, area) => {
   // Re-render only. Never trigger a sync from here: a sync writes storage, which would loop.
-  if (area === 'local' && ['snapshot', 'remoteDevices', 'sync', 'syncStatus'].some((k) => k in changes)) void load();
+  if (area === 'local' && STATE_KEYS.some((k) => k in changes)) void load();
 });
 
 const version = document.getElementById('version');

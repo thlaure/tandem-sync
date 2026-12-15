@@ -4,6 +4,7 @@
  */
 import type { BrowserFamily } from './browser';
 import type { UrlFilter } from './exclusions';
+import { storePage } from './extensions';
 
 export const SNAPSHOT_SCHEMA = 1;
 
@@ -120,17 +121,13 @@ function toTabSnap(tab: RawTab): TabSnap {
 function toExtensionSnap(ext: RawExtension, browser: BrowserFamily): ExtensionSnap {
   const snap: ExtensionSnap = { id: ext.id, name: ext.name, version: ext.version, enabled: ext.enabled };
   if (ext.homepageUrl) snap.homepageUrl = ext.homepageUrl;
-  const store = storeUrl(ext.id, browser);
+  const store = storePage(ext.id, browser);
   if (store) snap.storeUrl = store;
   return snap;
 }
 
-/** Store page for an extension id on its own browser's store. Cross-store matching comes in M4. */
-export function storeUrl(id: string, browser: BrowserFamily): string | undefined {
-  if (browser === 'chrome') return `https://chromewebstore.google.com/detail/${encodeURIComponent(id)}`;
-  if (browser === 'firefox') return `https://addons.mozilla.org/firefox/addon/${encodeURIComponent(id)}/`;
-  return undefined;
-}
+/** Store page for an extension id on its own browser's store. */
+export const storeUrl = storePage;
 
 /**
  * Content fingerprint used to skip uploads when nothing changed.

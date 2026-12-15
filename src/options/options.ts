@@ -1,7 +1,8 @@
 import { api, detectBrowser } from '../lib/browser';
 import { parsePatterns } from '../lib/exclusions';
 import { defaultDeviceName } from '../lib/format';
-import { getSettings, MSG_SYNC_NOW, updateSettings, type Theme } from '../lib/store';
+import { getLocal, getSettings, MSG_SYNC_NOW, setLocal, updateSettings, type Theme } from '../lib/store';
+import { EMPTY_PREFS } from '../lib/extensions';
 import { applyTheme, initTheme } from '../lib/theme';
 import './sync-setup';
 
@@ -23,7 +24,24 @@ function showStatus(text: string): void {
   }, 3000);
 }
 
+const extPrefs = document.getElementById('ext-prefs') as HTMLElement;
+const extPrefsCount = document.getElementById('ext-prefs-count') as HTMLElement;
+
+/** "2 ignored, 1 linked extension · reset": undo choices made in the popup's "missing here" list. */
+async function renderExtPrefs(): Promise<void> {
+  const { extensionPrefs: prefs } = await getLocal('extensionPrefs');
+  const ignored = prefs?.ignored.length ?? 0;
+  const linked = Object.keys(prefs?.links ?? {}).length;
+  extPrefs.hidden = ignored + linked === 0;
+  extPrefsCount.textContent = `${ignored} ignored, ${linked} linked extension${ignored + linked === 1 ? '' : 's'} ·`;
+}
+
+document.getElementById('reset-ext-prefs')?.addEventListener('click', () => {
+  void setLocal({ extensionPrefs: EMPTY_PREFS }).then(renderExtPrefs);
+});
+
 async function load(): Promise<void> {
+  void renderExtPrefs();
   const [settings, granted, platform] = await Promise.all([
     getSettings(),
     api.permissions.contains(MANAGEMENT),
