@@ -104,6 +104,9 @@ export async function profiles({ firefox = false } = {}) {
 
   async function connect(name, family = 'chrome', credentials = {}) {
     const page = await (family === 'firefox' ? openFirefox() : openChrome());
+    // The target can exist before sync-setup registers the submit handler.
+    // The initial storage read reveals the form only after registration.
+    await page.waitForFunction(() => document.querySelector('#sync-setup')?.hidden === false, { polling: 100 });
     const browser = page.browser();
     const tab = await browser.newPage();
     await tab.goto(`${origin}/${name}`);
@@ -127,10 +130,13 @@ export async function profiles({ firefox = false } = {}) {
       document.querySelector('#passphrase2').value = key;
       document.querySelector('#sync-setup').requestSubmit();
     }, { secret: credentials.token ?? token, key: credentials.pass ?? pass });
-    await page.waitForFunction(() => !document.querySelector('#sync-connected').hidden || document.querySelector('#setup-error').textContent);
+    // Extension tabs may be backgrounded, where animation frames can pause.
+    await page.waitForFunction(() => !document.querySelector('#sync-connected').hidden || document.querySelector('#setup-error').textContent,
+      { polling: 100 });
     if (credentials.expectError) return page;
     assert.equal(await page.$eval('#setup-error', (el) => el.textContent), '');
-    await page.waitForFunction(async () => !!(await (globalThis.browser ?? chrome).storage.local.get('syncStatus')).syncStatus);
+    await page.waitForFunction(async () => !!(await (globalThis.browser ?? chrome).storage.local.get('syncStatus')).syncStatus,
+      { polling: 100 });
     return page;
   }
 

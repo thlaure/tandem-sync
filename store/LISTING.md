@@ -113,7 +113,7 @@ Show the user the open tabs, bookmarks and installed extensions of their other b
 
 ## Automated releases (CI)
 
-After the first version of each store is live, new versions ship by pushing a `vX.Y.Z` tag (see CONTRIBUTING, *Releasing*). The Release workflow reads its credentials from the GitHub environment `stores` (Settings → Environments), limited to `v*` tags:
+After both first versions are live, tag 1.2.0 manually. For later versions, merging the Release Please PR triggers publication (see [Releasing](../CONTRIBUTING.md#releasing-maintainers)). The Release workflow reads its credentials from the GitHub environment `stores` (Settings → Environments), limited to `v*` tags:
 
 | Name | Kind | Where it comes from |
 |------|------|---------------------|

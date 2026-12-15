@@ -1,0 +1,79 @@
+name: Release Please
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: release-please-main
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Wait for the manual 1.2.0 release
+        id: baseline
+        run: |
+          if gh release view v1.2.0 --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease' | grep -qx false; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Waiting for the published v1.2.0 baseline." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Update the release PR or publish the merged release
+        if: steps.baseline.outputs.ready == 'true'
+        id: release
+        uses: googleapis/release-please-action@551209b7dd10cb61b2fbcdce28aa097d1e689759 # v5.0.3
+        with:
+          target-branch: main
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # Tags created with GITHUB_TOKEN do not generate a push workflow run.
+      # Explicit dispatch also preserves the stores environment's tag restriction.
+      - name: Run the release pipeline on the new tag
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh workflow run release.yml --ref "$TAG" -f publish=true -f generated=true
+
+      - uses: actions/setup-node@v7
+        if: steps.release.outputs.prs_created == 'true'
+        with:
+          node-version-file: .nvmrc
+      - name: Move Unreleased notes into the proposed version
+        if: steps.release.outputs.prs_created == 'true'
+        env:
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+        run: |
+          [[ "$BRANCH" == release-please--* ]]
+          git fetch origin "refs/heads/$BRANCH"
+          head=$(git rev-parse FETCH_HEAD)
+          git merge-base --is-ancestor "$GITHUB_SHA" "$head"
+          version=$(git show "$head:package.json" | jq -r .version)
+          node scripts/prepare-changelog.mjs "$version"
+          git add CHANGELOG.md
+          # Only replace the changelog on the bot branch. Never execute PR code.
+          if ! git diff --cached --quiet "$head" -- CHANGELOG.md; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git read-tree "$head"
+            git add CHANGELOG.md
+            commit=$(git commit-tree "$(git write-tree)" -p "$head" -m "docs: prepare changelog for $version")
+            git push origin "$commit:refs/heads/$BRANCH"
+          fi
+          # A push with GITHUB_TOKEN does not start push-based CI.
+          gh workflow run ci.yml --ref "$BRANCH"
