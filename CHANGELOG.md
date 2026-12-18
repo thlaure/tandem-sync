@@ -6,6 +6,8 @@ Browser stores may publish updates later.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
 ### Added
 
 - Settings now includes optional links to support development through GitHub Sponsors and Ko-fi.
@@ -30,5 +32,6 @@ Browser stores may publish updates later.
 - Optionally compare installed extensions, find missing ones in the browser store, and link or ignore matches.
 - Use Tandem in English or French with a light, dark, or system theme.
 
-[Unreleased]: https://github.com/thlaure/tandem-sync/compare/v1.0.0...dev
+[Unreleased]: https://github.com/thlaure/tandem-sync/compare/v1.2.0...dev
+[1.2.0]: https://github.com/thlaure/tandem-sync/compare/v1.0.0...v1.2.0
 [1.0.0]: https://github.com/thlaure/tandem-sync/releases/tag/v1.0.0
