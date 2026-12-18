@@ -48,7 +48,9 @@
 
 ## ❯ Install
 
-Store listings are on the way (Chrome Web Store, addons.mozilla.org). Until then, install from source:
+Install Tandem Sync for Chrome from the [Chrome Web Store](https://chromewebstore.google.com/detail/tandem-sync/pdbijomjbbiaikbhhgnppicopfmpgejj).
+
+For Firefox or to test a local build on Chrome or another Chromium browser, build from source:
 
 ```sh
 git clone https://github.com/thlaure/tandem-sync && cd tandem-sync
