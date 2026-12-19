@@ -131,7 +131,7 @@ The Chrome Web Store API cannot create an item: the first Chrome version is uplo
 - [x] Automated checks on the built packages: Chrome for Testing and Firefox (`npm run smoke`, run by CI on every push), 0 lint warnings, reproducible source build.
 - [ ] Test by hand with two real browsers: connect both with the same token and passphrase, open a remote tab and a whole window, enable extensions (Firefox shows the data-collection consent), export/import.
 - [x] Tag `v1.0.0` on `main`, then `npm run package` and `npm run package:source` from the tag.
-- [ ] CWS: one-time developer registration fee (US$5), upload `tandem-sync-chrome-1.0.0.zip`, fill the listing (EN + FR), privacy tab, screenshots, promo tile. Review usually takes a few days.
+- [x] CWS: uploaded `tandem-sync-chrome-1.0.0.zip` and published [Tandem Sync 1.0.0](https://chromewebstore.google.com/detail/tandem-sync/pdbijomjbbiaikbhhgnppicopfmpgejj) on the Chrome Web Store.
 - [x] AMO: submitted 2026-12-15 with `web-ext sign --channel listed` (package, source zip, listing EN + FR, desktop only, reviewer notes), then privacy policy, icon and screenshots through the AMO API. Waiting for review: https://addons.mozilla.org/en-US/developers/addon/tandem-sync/versions
 - [ ] After approval: put the store links in README.
 - [ ] Chrome Web Store automation: add `CWS_SERVICE_ACCOUNT_JSON`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID` to the `stores` environment (see *Automated releases*).

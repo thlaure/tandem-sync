@@ -48,7 +48,12 @@
 
 ## ❯ Install
 
-Store listings are on the way (Chrome Web Store, addons.mozilla.org). Until then, install from source:
+Install Tandem Sync from the store for your browser:
+
+- **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/tandem-sync/pdbijomjbbiaikbhhgnppicopfmpgejj)
+- **Firefox:** [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/tandem-sync/)
+
+To test a local build instead, build from source:
 
 ```sh
 git clone https://github.com/thlaure/tandem-sync && cd tandem-sync
@@ -58,7 +63,7 @@ npm ci && npm run build        # → dist/chrome/ and dist/firefox/
 | Browser | Steps |
 |---------|-------|
 | **Chrome** / Edge / Brave | `chrome://extensions` → enable *Developer mode* → *Load unpacked* → select `dist/chrome/` |
-| **Firefox** 142+ / Zen | `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → `dist/firefox/manifest.json` (removed on restart until the AMO release) |
+| **Firefox** 142+ / Zen | `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on* → `dist/firefox/manifest.json` (removed on restart) |
 
 On first install the settings page opens with a short welcome guide.
 
