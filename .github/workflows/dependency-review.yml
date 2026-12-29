@@ -19,13 +19,14 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      - run: npm ci --ignore-scripts --no-audit
       - name: List major upgrades for manual review
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo '## Major upgrades available on dev' >> "$GITHUB_STEP_SUMMARY"
           # npm outdated also exits 1 when it successfully finds updates.
-          npm outdated --package-lock-only --json > outdated.json || test "$?" = 1
+          npm outdated --json > outdated.json || test "$?" = 1
           jq -r '
             if has("error") then error(.error.summary) else to_entries[] end
             | select((.value.latest | split(".")[0] | tonumber) > (.value.current | split(".")[0] | tonumber))
