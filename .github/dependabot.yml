@@ -1,10 +1,17 @@
 version: 2
+# Security updates run independently on main. Review majors quarterly (CONTRIBUTING.md).
 updates:
   - package-ecosystem: npm
     directory: /
     target-branch: dev
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       development-tools:
         dependency-type: development
@@ -13,4 +20,14 @@ updates:
     directory: /
     target-branch: dev
     schedule:
-      interval: weekly
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 1
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]

@@ -33,6 +33,15 @@ FIREFOX_PATH="/Applications/Firefox.app/Contents/MacOS/firefox" npm run smoke --
 - No new runtime dependencies, no remote code, no analytics.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`…).
 
+## Dependency maintenance
+
+Dependabot groups minor and patch updates monthly on `dev`, with a seven-day cooldown.
+Security fixes target `main` independently. After merging one, bring it back into `dev`.
+In January, April, July and October, read the **Quarterly dependency review** run summary
+in GitHub Actions. Check upstream migration notes and peer dependencies before opening
+a dedicated PR for each useful major upgrade. Revisit the temporary Cheerio overrides
+and `tools/domutils-compat` when upgrading web-ext.
+
 ## Testing sync and coverage
 
 Run `npm run coverage` to test the TypeScript in `src/`, including files no test imports.
