@@ -31,12 +31,13 @@
     "@types/chrome": "^0.3.10",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
+    "domutils": "file:tools/domutils-compat",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
     "jsdom": "^31.3.0",
-    "puppeteer-core": "^26.1.0",
+    "puppeteer-core": "^26.3.0",
     "typescript": "~6.0",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2",
     "web-ext": "^10.10.0"
   },
@@ -45,7 +46,14 @@
     "multimatch": {
       "minimatch": "^11.0.13"
     },
-    "encoding-sniffer": "^1.0.2"
+    "encoding-sniffer": "^1.0.2",
+    "cheerio": {
+      "parse5": "^8.1.1",
+      "domutils": "$domutils"
+    },
+    "@cucumber/cucumber": {
+      "semver": "^7.8.6"
+    }
   },
   "allowScripts": {
     "esbuild": true,
